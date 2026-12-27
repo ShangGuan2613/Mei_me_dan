@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-register="web">
+<html lang="zh-CN" data-theme="light" data-register="web" data-xray="false">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mei_me_dan · 活体美学样本实验室 v0.1</title>
+  <title>Mei_me_dan v0.2 · 黄金三角圣殿与探索实验场</title>
   <link rel="stylesheet" href="../03-adapters/web-ui/tokens.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -14,915 +14,1857 @@
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
       transition: background var(--duration-base) var(--ease-fluid), color var(--duration-base) var(--ease-fluid);
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      line-height: 1.68;
-      position: relative;
+      line-height: 1.65;
       overflow-x: hidden;
+      position: relative;
     }
 
-    /* Signature 2: Subtle 18deg Faceted Light Plane (almost imperceptible, zero eye strain) */
-    .ambient-facet {
+    /* ============================================================
+       LAYER 0: ZELDA SIGHTLINE HORIZON (大/中三角背景视线场)
+       36° & 72° subtle paper folds pull the eye straight to the
+       Central Landmark and guide attention down to the 3 Shrines.
+       ============================================================ */
+    .sightline-field {
       position: fixed;
       inset: 0;
-      pointer-events: none;
       z-index: 0;
+      pointer-events: none;
       opacity: var(--register-facet-opacity);
       transition: opacity var(--duration-calm) var(--ease-fluid);
     }
 
-    .ambient-facet svg {
+    .sightline-field svg {
       width: 100%;
       height: 100%;
       display: block;
     }
 
-    .page {
-      position: relative;
-      z-index: 1;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: var(--space-4) var(--space-5) var(--space-8);
+    .sightline-ray {
+      stroke: var(--accent-gold);
+      stroke-width: 1;
+      opacity: 0.14;
+      transition: opacity var(--duration-calm) var(--ease-fluid);
     }
 
-    /* Navigation */
+    [data-xray="true"] .sightline-ray {
+      opacity: 0.42;
+      stroke-dasharray: 4 5;
+    }
+
+    /* ============================================================
+       CHROME: QUIET TOP BAR WITH EXPLORATION COMPASS
+       ============================================================ */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 var(--space-5) var(--space-8);
+    }
+
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-4);
-      padding: var(--space-3) 0 var(--space-5);
-      border-bottom: 1px solid var(--border-hairline);
-      flex-wrap: wrap;
+      padding: var(--space-4) 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--border-hairline) 70%, transparent);
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: var(--space-3);
-      text-decoration: none;
+      gap: 12px;
       color: var(--ink-primary);
+      text-decoration: none;
     }
 
-    .brand-name {
+    .brand-title {
       font-family: var(--font-serif);
       font-size: 20px;
       font-weight: 500;
       letter-spacing: -0.015em;
+      line-height: 1.1;
     }
 
     .coord {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--ink-muted);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
     }
 
-    .controls {
+    .topbar-right {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .segmented {
+    /* Quiet Zelda-style 3-Apex Discovery Tracker */
+    .compass {
       display: inline-flex;
-      background: var(--bg-facet);
-      padding: 3px;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: var(--radius-pill);
+      background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      transition: border-color var(--duration-base) var(--ease-fluid), color var(--duration-base) var(--ease-fluid);
     }
 
-    .segmented button,
-    .theme-btn {
+    .compass.complete {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .compass-pip {
+      width: 10px;
+      height: 11px;
+      transition: transform var(--duration-base) var(--ease-fluid);
+    }
+
+    .compass-pip.lit {
+      transform: scale(1.15);
+    }
+
+    .tool-btn {
       appearance: none;
-      border: none;
-      background: transparent;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
       color: var(--ink-secondary);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 12.5px;
       padding: 6px 13px;
       border-radius: var(--radius-pill);
       cursor: pointer;
-      transition:
-        background var(--duration-fast) var(--ease-tactile),
-        color var(--duration-fast) var(--ease-tactile),
-        transform var(--duration-fast) var(--ease-tactile),
-        box-shadow var(--duration-fast) var(--ease-tactile);
-    }
-
-    .segmented button:hover,
-    .theme-btn:hover {
-      color: var(--ink-primary);
-    }
-
-    .segmented button:active,
-    .theme-btn:active {
-      transform: scale(0.975);
-    }
-
-    .segmented button[aria-pressed="true"] {
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      box-shadow: var(--shadow-subtle);
-    }
-
-    .theme-btn {
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
-    }
-
-    /* Hero — Signature 3: 61.8% : 38.2% Golden Split */
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-      gap: var(--space-6);
+      display: inline-flex;
       align-items: center;
-      padding: var(--space-7) 0 var(--space-6);
+      gap: 7px;
+      transition: all var(--duration-fast) var(--ease-tactile);
     }
 
-    .eyebrow {
+    .tool-btn:hover {
+      color: var(--ink-primary);
+      border-color: color-mix(in srgb, var(--ink-primary) 26%, var(--border-hairline));
+    }
+
+    .tool-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* ============================================================
+       ACT 1: THE SANCTUARY LANDMARK (绝对视觉主峰 — 大三角引力场)
+       Unified focal center: One living 10-Triangle Golden Circle
+       floating calmly at the optical summit, drawing all eyes in,
+       with 3 sightline portals directly beneath it.
+       ============================================================ */
+    .sanctuary {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: var(--space-6) 0 var(--space-5);
+      position: relative;
+    }
+
+    .sanctuary-kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--accent-gold);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      margin-bottom: var(--space-4);
+      margin-bottom: var(--space-3);
     }
 
-    h1 {
+    .sanctuary h1 {
       font-family: var(--font-serif);
-      font-size: clamp(36px, 4.6vw, 56px);
+      font-size: clamp(32px, 4.4vw, 52px);
       font-weight: 400;
-      line-height: 1.14;
+      line-height: 1.15;
       letter-spacing: -0.025em;
-      margin: 0 0 var(--space-4);
-      color: var(--ink-primary);
+      margin: 0 0 12px;
+      max-width: 22ch;
     }
 
-    .lead {
-      font-size: 16.5px;
+    .sanctuary-sub {
+      font-size: 15.5px;
       color: var(--ink-secondary);
-      max-width: 52ch;
+      max-width: 50ch;
       margin: 0 0 var(--space-5);
-      line-height: 1.78;
+      line-height: 1.72;
     }
 
-    .triad-pills {
+    /* Monumental Interactive Landmark Stage */
+    .landmark-arena {
+      position: relative;
+      width: min(100%, 620px);
       display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-    }
-
-    .pill {
-      display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      font-size: 13px;
-      color: var(--ink-secondary);
     }
 
-    .pill strong {
-      color: var(--ink-primary);
-      font-weight: 500;
+    .landmark-svg-wrap {
+      position: relative;
+      width: min(100%, 440px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      user-select: none;
     }
 
-    /* Geometry Card */
-    .geometry-stage {
+    #landmarkSvg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      cursor: pointer;
+    }
+
+    .tri-cell {
+      transition:
+        transform var(--duration-base) var(--ease-fluid),
+        fill var(--duration-base) var(--ease-fluid),
+        stroke var(--duration-base) var(--ease-fluid),
+        stroke-opacity var(--duration-base) var(--ease-fluid);
+      cursor: pointer;
+    }
+
+    .tri-cell:hover {
+      filter: brightness(1.025);
+    }
+
+    [data-theme="dark"] .tri-cell:hover {
+      filter: brightness(1.12);
+    }
+
+    .harmony-ring {
+      opacity: 0;
+      transform-origin: 220px 220px;
+      pointer-events: none;
+    }
+
+    .harmony-ring.pulse {
+      animation: goldenRipple 2.4s var(--ease-fluid) forwards;
+    }
+
+    @keyframes goldenRipple {
+      0%   { opacity: 0.7; transform: scale(0.75); }
+      60%  { opacity: 0.25; transform: scale(1.18); }
+      100% { opacity: 0; transform: scale(1.32); }
+    }
+
+    .landmark-hint {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: -6px;
+      margin-bottom: var(--space-4);
+      min-height: 18px;
+      transition: color var(--duration-base) var(--ease-fluid);
+    }
+
+    .landmark-hint.highlight {
+      color: var(--accent-gold);
+    }
+
+    /* Floating Quiet Instrument Dock directly beneath the Landmark */
+    .instrument-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      padding: 12px 20px;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      padding: var(--space-5);
       box-shadow: var(--shadow-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
+      max-width: 100%;
     }
 
-    .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .stage-title {
-      font-size: 13px;
-      color: var(--ink-secondary);
-      font-weight: 500;
-    }
-
-    .mini-toggle {
+    .dock-group {
       display: inline-flex;
-      gap: 4px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-hairline);
+    }
+
+    .mini-pills {
+      display: inline-flex;
       background: var(--bg-facet);
       padding: 2px;
       border-radius: var(--radius-pill);
     }
 
-    .mini-toggle button {
+    .mini-pills button {
       border: none;
       background: transparent;
-      color: var(--ink-muted);
-      font-size: 11.5px;
+      color: var(--ink-secondary);
+      font-size: 12px;
       padding: 4px 10px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       transition: all var(--duration-fast) var(--ease-tactile);
     }
 
-    .mini-toggle button[aria-pressed="true"] {
+    .mini-pills button[aria-pressed="true"] {
       background: var(--bg-surface);
       color: var(--ink-primary);
+      box-shadow: var(--shadow-subtle);
     }
 
-    .geo-canvas {
+    .dock-action {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      transition: color var(--duration-fast) var(--ease-tactile), background var(--duration-fast) var(--ease-tactile);
+    }
+
+    .dock-action:hover {
+      color: var(--ink-primary);
+      background: var(--bg-facet);
+    }
+
+    /* ============================================================
+       SIGHTLINE PORTAL BAR (中三角视线引导入口 → 三座神殿)
+       Positioned cleanly along the base of the landmark's triangle,
+       eliminating scattered scrolling and creating true navigation gravity.
+       ============================================================ */
+    .shrine-nav {
       display: grid;
-      place-items: center;
-      padding: var(--space-3) 0;
-    }
-
-    .geo-caption {
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      line-height: 1.6;
-      border-top: 1px solid var(--border-hairline);
-      padding-top: var(--space-3);
-      display: flex;
-      justify-content: space-between;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-3);
+      margin-top: var(--space-6);
+      width: 100%;
     }
 
-    /* Section Commons */
-    section.block {
-      padding: var(--space-6) 0;
-      border-top: 1px solid var(--border-hairline);
+    .shrine-tab {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform var(--duration-base) var(--ease-fluid),
+        border-color var(--duration-base) var(--ease-fluid),
+        box-shadow var(--duration-base) var(--ease-fluid),
+        background var(--duration-base) var(--ease-fluid);
     }
 
-    .block-head {
+    .shrine-tab::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 72px;
+      height: 100%;
+      background: var(--bg-facet);
+      clip-path: polygon(100% 0, 100% 100%, 24% 100%);
+      opacity: 0.65;
+      transition: opacity var(--duration-base) var(--ease-fluid), transform var(--duration-base) var(--ease-fluid);
+      pointer-events: none;
+    }
+
+    .shrine-tab:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .shrine-tab[aria-selected="true"] {
+      border-color: var(--accent-gold);
+      box-shadow: var(--shadow-float);
+    }
+
+    .shrine-tab[aria-selected="true"]::after {
+      background: var(--accent-soft);
+      opacity: 1;
+    }
+
+    .shrine-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .shrine-tab[aria-selected="true"] .shrine-tag {
+      color: var(--accent-gold);
+    }
+
+    .shrine-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--ink-primary);
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+
+    .shrine-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============================================================
+       SHRINE STAGE CONTAINER (专注聚焦单神殿视口 — 拒绝分散)
+       ============================================================ */
+    .shrine-viewport {
+      margin-top: var(--space-5);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-subtle);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shrine-panel {
+      display: none;
+      animation: shrineReveal var(--duration-base) var(--ease-fluid);
+    }
+
+    .shrine-panel.active {
+      display: block;
+    }
+
+    @keyframes shrineReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: var(--space-4);
       margin-bottom: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-hairline);
       flex-wrap: wrap;
     }
 
-    h2 {
+    .panel-head h2 {
       font-family: var(--font-serif);
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 400;
+      margin: 0 0 6px;
       letter-spacing: -0.02em;
+    }
+
+    .panel-head p {
       margin: 0;
-      line-height: 1.25;
-    }
-
-    .block-desc {
-      margin: 6px 0 0;
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--ink-secondary);
-      max-width: 54ch;
+      max-width: 58ch;
     }
 
-    /* Tension Dial Section */
-    .dial-grid {
+    /* ============================================================
+       SHRINE 1: CRAFTED TRIANGULAR ATOMS (万物皆三角 · 原子工坊)
+       Every single UI component—including every circle—is constructed
+       from Golden Triangles.
+       ============================================================ */
+    .atoms-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+      gap: var(--space-5);
+      align-items: stretch;
+    }
+
+    .atoms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .atom-cell {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-height: 164px;
+    }
+
+    .atom-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .atom-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      flex: 1;
+    }
+
+    /* Atom A: 10-Triangle Decagonal Circle Toggle Switch */
+    .tri-toggle {
+      appearance: none;
+      width: 74px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-facet);
+      padding: 3px;
+      cursor: pointer;
+      position: relative;
+      transition: background var(--duration-base) var(--ease-fluid), border-color var(--duration-base) var(--ease-fluid);
+    }
+
+    .tri-toggle[aria-checked="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-gold);
+    }
+
+    .tri-toggle-thumb {
+      width: 30px;
+      height: 30px;
+      display: block;
+      transform: translateX(0) rotate(0deg);
+      transition: transform var(--duration-base) var(--ease-fluid);
+    }
+
+    .tri-toggle[aria-checked="true"] .tri-toggle-thumb {
+      transform: translateX(36px) rotate(72deg);
+    }
+
+    /* Atom B: Tri-Apex Faceted Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tri-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform var(--duration-fast) var(--ease-tactile),
+        box-shadow var(--duration-base) var(--ease-fluid),
+        border-color var(--duration-fast) var(--ease-tactile);
+    }
+
+    .tri-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(126deg, transparent 42%, color-mix(in srgb, var(--accent-gold) 10%, transparent) 68%, transparent 100%);
+      opacity: 0;
+      transition: opacity var(--duration-base) var(--ease-fluid);
+      pointer-events: none;
+    }
+
+    .tri-btn:hover::before { opacity: 1; }
+    .tri-btn:hover { box-shadow: var(--shadow-subtle); }
+    .tri-btn:active { transform: scale(0.975); }
+
+    .tri-btn.primary {
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      border-color: var(--ink-primary);
+    }
+
+    .tri-btn .apex-arrow {
+      transition: transform var(--duration-base) var(--ease-fluid);
+    }
+
+    .tri-btn:hover .apex-arrow {
+      transform: translateX(2px) rotate(18deg);
+    }
+
+    /* Atom C: Golden Facet Slider (custom track + soft-apex triangle thumb) */
+    .golden-slider-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .golden-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--accent-gold) 0%,
+        var(--accent-gold) var(--val, 61.8%),
+        var(--bg-facet-deep) var(--val, 61.8%),
+        var(--bg-facet-deep) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    .golden-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--ink-primary);
+      clip-path: polygon(50% 6%, 94% 90%, 6% 90%);
+      cursor: grab;
+      transition: transform var(--duration-fast) var(--ease-tactile);
+    }
+
+    .golden-range::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    .golden-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Atom D: 10-Triangle Circular Progress Ring & Rosette Avatars */
+    .ring-interactive {
+      cursor: pointer;
+    }
+
+    .ring-petal {
+      transition: fill var(--duration-base) var(--ease-fluid), transform var(--duration-base) var(--ease-fluid);
+      transform-origin: 60px 60px;
+      cursor: pointer;
+    }
+
+    .ring-petal:hover {
+      transform: scale(1.06);
+    }
+
+    /* Right side Anatomy Manifesto Card inside Shrine 1 */
+    .anatomy-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .anatomy-card h3 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 400;
+      margin: 0 0 8px;
+    }
+
+    .anatomy-card p {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.72;
+    }
+
+    .avatar-trio {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      padding: var(--space-3) 0;
+    }
+
+    /* ============================================================
+       SHRINE 2: CROSS-MEDIUM GRAVITY STAGE (实时拖拽三角重心拨盘)
+       ============================================================ */
+    .realm-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
       gap: var(--space-5);
-      align-items: center;
+      align-items: stretch;
     }
 
-    .dial-visual {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: var(--space-5);
-      display: grid;
-      place-items: center;
-    }
-
-    .dial-metrics {
-      display: grid;
-      gap: var(--space-4);
-    }
-
-    .metric-row {
-      display: grid;
-      gap: 8px;
-    }
-
-    .metric-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-    }
-
-    .metric-top span:first-child {
-      color: var(--ink-primary);
-      font-weight: 500;
-    }
-
-    .metric-top .val {
-      font-family: var(--font-mono);
-      color: var(--accent-gold);
-    }
-
-    .bar-track {
-      height: 6px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-facet);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: var(--radius-pill);
-      background: var(--ink-primary);
-      transition: width var(--duration-calm) var(--ease-fluid);
-    }
-
-    .bar-fill.gold {
-      background: var(--accent-gold);
-    }
-
-    .register-note {
-      margin-top: var(--space-2);
-      padding: var(--space-4);
-      border-radius: var(--radius-md);
-      background: var(--bg-facet);
-      font-size: 14px;
-      color: var(--ink-secondary);
-      line-height: 1.7;
-    }
-
-    /* Cross-Medium 3 Specimens */
-    .specimens {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-4);
-    }
-
-    .specimen-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform var(--duration-base) var(--ease-fluid), box-shadow var(--duration-base) var(--ease-fluid);
-    }
-
-    .specimen-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-float);
-    }
-
-    .specimen-preview {
-      height: 256px;
-      position: relative;
-      padding: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    .dial-panel {
       background: var(--bg-canvas);
-      border-bottom: 1px solid var(--border-hairline);
-      overflow: hidden;
-    }
-
-    .specimen-meta {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
       padding: var(--space-4);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    .specimen-meta h3 {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 18px;
-      font-weight: 500;
-    }
-
-    .specimen-meta p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--ink-secondary);
-      line-height: 1.6;
-    }
-
-    /* Specimen 1: Product UI */
-    .ui-mini-row {
-      display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      font-size: 12.5px;
+      gap: var(--space-3);
     }
 
-    .ui-mini-row.active {
+    #barySvg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-tactile);
+    }
+
+    .preset-btn[aria-pressed="true"] {
       border-color: var(--accent-gold);
       background: var(--accent-soft);
+      color: var(--accent-gold);
+      font-weight: 500;
     }
 
-    .ui-mini-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--ink-primary);
+    /* Unified Live Morphing Medium Canvas */
+    .live-stage {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background var(--duration-calm) var(--ease-fluid), color var(--duration-calm) var(--ease-fluid);
     }
 
-    /* Specimen 2: Graphic Editorial */
-    .poster-facet {
+    .live-stage-bg {
       position: absolute;
       inset: 0;
       pointer-events: none;
     }
 
-    .poster-title {
-      position: relative;
-      font-family: var(--font-serif);
-      font-size: 28px;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      max-width: 10ch;
-      z-index: 1;
-    }
-
-    .poster-foot {
+    .live-stage-content {
       position: relative;
       z-index: 1;
       display: flex;
+      flex-direction: column;
+      height: 100%;
       justify-content: space-between;
-      align-items: flex-end;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--ink-muted);
+      gap: var(--space-4);
     }
 
-    /* Specimen 3: Advertising Quiet Dominance */
-    .ad-stage {
-      background: var(--ink-primary);
-      color: var(--bg-canvas);
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: var(--space-3);
-    }
-
-    .ad-phrase {
-      position: relative;
-      z-index: 1;
+    .live-headline {
       font-family: var(--font-serif);
-      font-size: 26px;
-      line-height: 1.24;
-      letter-spacing: -0.015em;
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      transition: font-size var(--duration-calm) var(--ease-fluid);
     }
 
-    /* 90 / 8 / 2 Color Ratio Bar */
-    .ratio-bar {
+    .live-ui-strip {
+      display: grid;
+      gap: 8px;
+      transition: opacity var(--duration-base) var(--ease-fluid), transform var(--duration-base) var(--ease-fluid);
+    }
+
+    .live-row {
       display: flex;
-      height: 36px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    /* ============================================================
+       SHRINE 3: COSMOLOGY & COLOR PHYSICS (色阶与折纸法则)
+       ============================================================ */
+    .cosmo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    .ratio-strip {
+      display: flex;
+      height: 44px;
       border-radius: var(--radius-md);
       overflow: hidden;
       border: 1px solid var(--border-hairline);
       margin-bottom: var(--space-4);
     }
 
-    .ratio-90 { flex: 90; background: var(--bg-surface); display: flex; align-items: center; padding-left: 16px; font-size: 12.5px; color: var(--ink-secondary); }
-    .ratio-8  { flex: 8;  background: var(--ink-primary); }
-    .ratio-2  { flex: 2;  background: var(--accent-gold); }
+    .r90 { flex: 90; background: var(--bg-canvas); display: flex; align-items: center; padding-left: 16px; font-size: 13px; color: var(--ink-secondary); }
+    .r8  { flex: 8; background: var(--ink-primary); }
+    .r2  { flex: 2; background: var(--accent-gold); }
 
-    .swatches {
+    .principle-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--space-3);
+      gap: 12px;
     }
 
-    .swatch {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
+    .principle-item {
+      padding: 14px 16px;
       border-radius: var(--radius-md);
-      padding: var(--space-3);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .swatch-chip {
-      height: 44px;
-      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
       border: 1px solid var(--border-hairline);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
     }
 
-    .swatch-name { font-size: 13px; font-weight: 500; }
-    .swatch-token { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .principle-item strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+
+    .principle-item span {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
 
     footer {
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
       border-top: 1px solid var(--border-hairline);
-      padding-top: var(--space-5);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: var(--space-3);
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--ink-muted);
     }
 
-    @media (max-width: 860px) {
-      .hero, .dial-grid, .specimens {
+    @media (max-width: 900px) {
+      .shrine-nav,
+      .atoms-layout,
+      .atoms-grid,
+      .realm-grid,
+      .cosmo-grid {
         grid-template-columns: 1fr;
       }
-      .page {
-        padding: var(--space-3) var(--space-4) var(--space-7);
-      }
+      .shell { padding: 0 var(--space-4) var(--space-7); }
+      .shrine-viewport { padding: var(--space-4); }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Subtle 18° Faceted Light Plane -->
-  <div class="ambient-facet" aria-hidden="true">
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
-      <polygon points="920,0 1440,0 1440,620" fill="var(--bg-facet)" />
+  <!-- LAYER 0: ZELDA SIGHTLINE HORIZON (36° & 72° Natural Leading Geometry) -->
+  <div class="sightline-field" aria-hidden="true">
+    <svg viewBox="0 0 1440 960" preserveAspectRatio="xMidYMin slice">
+      <!-- Vast calm paper fold planes converging gently behind the Central Landmark -->
+      <polygon points="720,250 1440,0 1440,560" fill="var(--bg-facet)" opacity="0.72" />
+      <polygon points="720,250 0,0 0,480" fill="var(--bg-facet-light)" opacity="0.65" />
+      <polygon points="720,250 1440,960 0,960" fill="var(--bg-facet)" opacity="0.32" />
+      <!-- Golden Sightlines leading from the Landmark Summit down toward the 3 Shrines -->
+      <line class="sightline-ray" x1="720" y1="260" x2="260" y2="890" />
+      <line class="sightline-ray" x1="720" y1="260" x2="720" y2="890" />
+      <line class="sightline-ray" x1="720" y1="260" x2="1180" y2="890" />
     </svg>
   </div>
 
-  <div class="page">
+  <div class="shell">
+    <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <!-- Soft Apex Mark: 36°-72°-72° Golden Triangle with gentle G2-like rounded vertices -->
-        <svg width="24" height="28" viewBox="0 0 100 120" fill="none" aria-hidden="true">
-          <path d="M46.2 12.6 Q50 5 53.8 12.6 L88.4 102.4 Q91.5 110.5 82.8 110.5 L17.2 110.5 Q8.5 110.5 11.6 102.4 Z"
-                fill="var(--accent-gold)" fill-opacity="0.16"
-                stroke="var(--ink-primary)" stroke-width="4.2" stroke-linejoin="round" />
-        </svg>
+        <!-- Brand Mark: Mini 10-Triangle Golden Circle -->
+        <svg id="brandRosette" width="28" height="28" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
         <div>
-          <div class="brand-name">Mei_me_dan</div>
-          <div class="coord">SPECIMEN LAB · v0.1 · φ 1.618</div>
+          <div class="brand-title">Mei_me_dan</div>
+          <div class="coord">v0.2 · 万物皆三角 · φ 1.618</div>
         </div>
       </div>
 
-      <div class="controls">
-        <div class="segmented" role="group" aria-label="媒介重心模式">
-          <button data-set-register="product" aria-pressed="false">Product UI</button>
-          <button data-set-register="web" aria-pressed="true">Brand Web</button>
-          <button data-set-register="graphic" aria-pressed="false">Graphic</button>
-          <button data-set-register="advertising" aria-pressed="false">Advertising</button>
+      <div class="topbar-right">
+        <!-- Zelda-inspired Quiet 3-Apex Discovery Compass -->
+        <div class="compass" id="compass" title="探索三元印记：拆解三角圆 / 触发黄金递归 / 体验原子或重心拨盘">
+          <svg class="compass-pip" id="pipBloom" viewBox="0 0 100 120" fill="none">
+            <path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--border-hairline)" />
+          </svg>
+          <svg class="compass-pip" id="pipSplit" viewBox="0 0 100 120" fill="none">
+            <path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--border-hairline)" />
+          </svg>
+          <svg class="compass-pip" id="pipPlay" viewBox="0 0 100 120" fill="none">
+            <path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--border-hairline)" />
+          </svg>
+          <span id="compassText">探索 0/3</span>
         </div>
-        <button class="theme-btn" id="themeToggle" type="button">深曜石模式</button>
+
+        <button class="tool-btn" id="xrayToggle" type="button" aria-pressed="false">
+          <svg width="11" height="12" viewBox="0 0 100 120" fill="none" aria-hidden="true">
+            <path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" stroke="currentColor" stroke-width="9" />
+          </svg>
+          <span>显骨透视</span>
+        </button>
+        <button class="tool-btn" id="themeToggle" type="button">深曜石模式</button>
       </div>
     </header>
 
-    <main>
-      <!-- Hero: 61.8 : 38.2 Golden Split -->
-      <section class="hero">
-        <div>
-          <div class="eyebrow">
-            <svg width="10" height="12" viewBox="0 0 100 120" fill="none" aria-hidden="true">
-              <path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--accent-gold)" />
-            </svg>
-            <span>Cross-Medium Aesthetic Meta-System</span>
-          </div>
-          <h1>以黄金三角为骨，<br/>以省力从容立身。</h1>
-          <p class="lead">
-            融合 Apple 的流畅自然与 Anthropic 的端庄简约，以黄金三角形（36°–72°–72° 与 108°–36°–36°）作为一切比例、构图与母题的永恒原点。让人一眼认出是我们，同时毫无视觉压迫。
-          </p>
-          <div class="triad-pills">
-            <span class="pill"><strong>秩序 Order</strong> · 理性骨架</span>
-            <span class="pill"><strong>锋芒 Signature</strong> · 黄金印记</span>
-            <span class="pill"><strong>呼吸 Ease</strong> · 省力体感</span>
-          </div>
+    <!-- ============================================================
+         ACT 1: THE CENTRAL LANDMARK (大三角主峰 · 十瓣黄金三角圆)
+         ============================================================ -->
+    <section class="sanctuary" aria-label="视觉主峰与自由递归场">
+      <div class="sanctuary-kicker">
+        <span>10 × 36° = 360°</span>
+        <span>·</span>
+        <span>EVEN A CIRCLE IS BORN FROM GOLDEN TRIANGLES</span>
+      </div>
+      <h1>连圆，也由黄金三角而生。</h1>
+      <p class="sanctuary-sub">
+        静态时温润省力如一张宣纸圆轮；轻触任意一片，它便按黄金比例递归分裂、舒展呼吸——点击下方主峰亲自探索。
+      </p>
+
+      <div class="landmark-arena">
+        <div class="landmark-svg-wrap">
+          <svg id="landmarkSvg" viewBox="0 0 440 440" role="img" aria-label="可交互的十瓣黄金三角圆主峰">
+            <!-- Quiet harmonic ripple unlocked when all 3 discoveries are made -->
+            <circle id="harmonyRing" class="harmony-ring" cx="220" cy="220" r="172" fill="none" stroke="var(--accent-gold)" stroke-width="2" />
+            <!-- Soft halo circle guide in X-Ray mode -->
+            <circle cx="220" cy="220" r="174" fill="none" stroke="var(--accent-gold)" stroke-dasharray="3 6" stroke-width="1" opacity="var(--xray-stroke-opacity)" />
+            <!-- Dynamic Golden Triangle Mesh -->
+            <g id="meshLayer"></g>
+          </svg>
         </div>
 
-        <!-- Golden Triangle Interactive Geometry Stage -->
-        <div class="geometry-stage">
-          <div class="stage-header">
-            <span class="stage-title">永恒基础元素 · 黄金三角形</span>
-            <div class="mini-toggle" role="group" aria-label="几何视图切换">
-              <button id="geoSoft" aria-pressed="true">微润省力</button>
-              <button id="geoMath" aria-pressed="false">黄金递归</button>
+        <div class="landmark-hint" id="landmarkHint">
+          点击任意一片三角触发黄金递归分裂 · 当前共 10 片黄金三角形
+        </div>
+
+        <!-- Calm Instrument Dock -->
+        <div class="instrument-dock">
+          <div class="dock-group">
+            <span>母形</span>
+            <div class="mini-pills" role="group" aria-label="切换主峰母形">
+              <button data-shape="circle" aria-pressed="true">十瓣圆</button>
+              <button data-shape="acute" aria-pressed="false">36° 立峰</button>
+              <button data-shape="gnomon" aria-pressed="false">108° 宽山</button>
             </div>
           </div>
 
-          <div class="geo-canvas">
-            <svg id="goldenSvg" width="240" height="236" viewBox="0 0 240 236" fill="none" aria-label="黄金三角形构造图">
-              <!-- Soft Effortless Mode -->
-              <g id="layerSoft">
-                <!-- Subtle Gnomon shadow plane -->
-                <path d="M48 198 L192 198 L120 26 Z" fill="var(--bg-facet)" />
-                <!-- Soft Apex Golden Triangle (base=132, height=132*1.5388≈203, scaled cleanly) -->
-                <path d="M114.6 25.5 Q120 14 125.4 25.5 L182.2 191.2 Q186.2 203 173.8 203 L66.2 203 Q53.8 203 57.8 191.2 Z"
-                      fill="var(--accent-soft)" stroke="var(--ink-primary)" stroke-width="2" />
-                <!-- Inner calm light bisect -->
-                <path d="M62 198 L158 128" stroke="var(--accent-gold)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.85" />
-                <circle cx="120" cy="144" r="3.5" fill="var(--accent-gold)" />
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <label class="dock-group" style="cursor:pointer;">
+            <span>聚散</span>
+            <input id="bloomRange" class="golden-range" type="range" min="0" max="100" value="0" style="width:96px; --val:0%;" />
+          </label>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <label class="dock-group" style="cursor:pointer;">
+            <span>光向</span>
+            <input id="lightRange" class="golden-range" type="range" min="0" max="360" value="36" style="width:82px; --val:10%;" />
+          </label>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group" style="gap:4px;">
+            <button class="dock-action" id="btnSubAll" type="button">整轮递归</button>
+            <button class="dock-action" id="btnUndo" type="button">撤销</button>
+            <button class="dock-action" id="btnReset" type="button">复原</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIGHTLINE PORTALS: 3 Shrines anchored directly along the Landmark's base -->
+      <nav class="shrine-nav" role="tablist" aria-label="三大探索神殿">
+        <button class="shrine-tab" role="tab" aria-selected="true" data-shrine="atoms">
+          <span class="shrine-tag">SHRINE I · 小三角精工</span>
+          <span class="shrine-name">原子工坊 · 万物皆三角</span>
+          <span class="shrine-desc">开关、圆钮、进度环、滑块与头像——每一个圆与控件都由黄金三角拼合。</span>
+        </button>
+
+        <button class="shrine-tab" role="tab" aria-selected="false" data-shrine="realms">
+          <span class="shrine-tag">SHRINE II · 重心引力场</span>
+          <span class="shrine-name">媒介视界 · 自由拖拽拨盘</span>
+          <span class="shrine-desc">在黄金三角内自由拖动重心，实时看网页、产品、平面与广告如何同源变形。</span>
+        </button>
+
+        <button class="shrine-tab" role="tab" aria-selected="false" data-shrine="cosmology">
+          <span class="shrine-tag">SHRINE III · 省力法则</span>
+          <span class="shrine-name">色彩物理与塞尔达空间律</span>
+          <span class="shrine-desc">90/8/2 宣纸光影配额与“静态隐纹、动态显骨”的省力设计哲学。</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ============================================================
+         ACT 2: FOCUSED SHRINE VIEWPORT (一次只聚焦一座神殿，绝不分散)
+         ============================================================ -->
+    <main class="shrine-viewport">
+
+      <!-- SHRINE I: CRAFTED TRIANGULAR ATOMS -->
+      <section class="shrine-panel active" id="shrine-atoms" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>原子工坊：每一个元件，都长着三角形的骨头</h2>
+            <p>试着点击、切换、拖动每一个原子组件，并点右上角「显骨透视」观察所有圆形内部的 10 片黄金三角形结构。</p>
+          </div>
+          <span class="coord">MICRO ATOMS · 10 × 36°</span>
+        </div>
+
+        <div class="atoms-layout">
+          <div class="atoms-grid">
+            <!-- Atom 1: 10-Triangle Decagonal Toggle -->
+            <div class="atom-cell">
+              <div class="atom-label">
+                <span>十瓣黄金圆钮开关</span>
+                <span class="coord" id="toggleState">OFF · 0°</span>
+              </div>
+              <div class="atom-stage">
+                <button class="tri-toggle" id="triToggle" role="switch" aria-checked="false" aria-label="十瓣黄金圆钮开关">
+                  <svg class="tri-toggle-thumb" id="toggleThumbSvg" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Atom 2: 10-Triangle Circular Progress Ring -->
+            <div class="atom-cell">
+              <div class="atom-label">
+                <span>十瓣进度环（点击任意瓣）</span>
+                <span class="coord" id="ringVal">60% · 6/10</span>
+              </div>
+              <div class="atom-stage">
+                <svg class="ring-interactive" id="ringProgressSvg" width="112" height="112" viewBox="0 0 120 120" aria-label="十瓣黄金三角进度环"></svg>
+              </div>
+            </div>
+
+            <!-- Atom 3: Tri-Apex Buttons -->
+            <div class="atom-cell">
+              <div class="atom-label">
+                <span>微润顶角行动按钮</span>
+                <span class="coord">36° APEX</span>
+              </div>
+              <div class="atom-stage">
+                <div class="btn-row">
+                  <button class="tri-btn primary" type="button" data-play-atom>
+                    <svg class="apex-arrow" width="10" height="11" viewBox="0 0 100 120" fill="none"><path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--accent-gold-bright)"/></svg>
+                    <span>步入神殿</span>
+                  </button>
+                  <button class="tri-btn" type="button" data-play-atom>
+                    <svg class="apex-arrow" width="10" height="11" viewBox="0 0 100 120" fill="none"><path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" stroke="var(--ink-primary)" stroke-width="10"/></svg>
+                    <span>次级探索</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Atom 4: Golden Proportion Slider -->
+            <div class="atom-cell">
+              <div class="atom-label">
+                <span>黄金比例三角指针滑块</span>
+                <span class="coord" id="atomSliderVal">61.8%</span>
+              </div>
+              <div class="atom-stage">
+                <div class="golden-slider-wrap">
+                  <input class="golden-range" id="atomSlider" type="range" min="0" max="100" step="0.2" value="61.8" style="--val:61.8%;" />
+                  <div class="golden-ticks">
+                    <span>0</span>
+                    <span>38.2%</span>
+                    <span style="color:var(--accent-gold);">61.8% φ</span>
+                    <span>100</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: Circle-from-Triangles Avatar & Philosophy Card -->
+          <aside class="anatomy-card">
+            <div>
+              <div class="coord" style="color:var(--accent-gold); margin-bottom:8px;">CIRCLE ANATOMY</div>
+              <h3>为什么“圆”也要用三角形拼出来？</h3>
+              <p>
+                当圆滑的组件和尖锐的三角形各自为政，设计就会显得分裂与拼凑。而 <strong>10 片 36° 黄金三角形</strong>天生围合为圆——静止时如宣纸温润端庄，交互旋转 36° 或开启「显骨透视」时，统一的宇宙法则瞬间显形。
+              </p>
+            </div>
+
+            <div class="avatar-trio" id="avatarTrio" aria-label="由黄金三角形构成的圆形头像与状态星盘"></div>
+
+            <div class="coord" style="border-top:1px solid var(--border-hairline); padding-top:12px;">
+              10 × 36° = 360° · 静态隐纹 2% 明度差 · 动态旋转 36° 步进
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SHRINE II: CROSS-MEDIUM GRAVITY STAGE -->
+      <section class="shrine-panel" id="shrine-realms" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>媒介视界：拖动重心，感受一源多端的张力</h2>
+            <p>不仅能点预设，还可以直接按住黄金三角里的十瓣圆点自由拖动——右侧画布会实时响应你的“秩序 / 呼吸 / 锋芒”配比。</p>
+          </div>
+          <span class="coord" id="baryReadout">ORDER 35% · EASE 35% · SIGNATURE 30%</span>
+        </div>
+
+        <div class="realm-grid">
+          <div class="dial-panel">
+            <svg id="barySvg" viewBox="0 0 280 250" role="application" aria-label="可拖拽黄金三角张力拨盘">
+              <defs>
+                <clipPath id="triClip">
+                  <polygon points="140,26 32,216 248,216" />
+                </clipPath>
+              </defs>
+              <!-- Triangle Base -->
+              <polygon points="140,26 32,216 248,216" fill="var(--bg-surface)" stroke="var(--border-hairline)" stroke-width="1.5" />
+              <!-- Subtle Golden Median Lines -->
+              <line x1="140" y1="26" x2="140" y2="216" stroke="var(--border-hairline)" stroke-dasharray="3 4" />
+              <line x1="32" y1="216" x2="194" y2="121" stroke="var(--border-hairline)" stroke-dasharray="3 4" opacity="0.6" />
+              <line x1="248" y1="216" x2="86" y2="121" stroke="var(--border-hairline)" stroke-dasharray="3 4" opacity="0.6" />
+              <!-- Vertex Labels -->
+              <text x="140" y="15" text-anchor="middle" fill="var(--ink-primary)" font-size="12" font-weight="500">秩序 Order</text>
+              <text x="26" y="238" text-anchor="start" fill="var(--ink-primary)" font-size="12" font-weight="500">呼吸 Ease</text>
+              <text x="254" y="238" text-anchor="end" fill="var(--ink-primary)" font-size="12" font-weight="500">锋芒 Signature</text>
+              <!-- Draggable 10-Triangle Puck -->
+              <g id="baryPuck" transform="translate(133, 150)">
+                <circle r="19" fill="var(--accent-gold)" opacity="0.16" />
+                <g id="baryPuckRosette"></g>
               </g>
-
-              <!-- Mathematical Recursive Split Mode -->
-              <g id="layerMath" style="display:none;">
-                <!-- Outer Acute Golden Triangle: A(120,18), B(56,214), C(184,214) -> base=128, height=196 -->
-                <polygon points="120,18 56,214 184,214" fill="var(--bg-facet)" stroke="var(--ink-primary)" stroke-width="1.6" />
-                <!-- Bisector from B(56,214) to AC at D (ratio phi:1 from A) -->
-                <line x1="56" y1="214" x2="159.5" y2="139.2" stroke="var(--accent-gold)" stroke-width="1.6" />
-                <!-- Sub-bisector inside smaller golden triangle -->
-                <line x1="159.5" y1="139.2" x2="105" y2="214" stroke="var(--accent-gold)" stroke-width="1.1" opacity="0.65" />
-                <text x="120" y="54" text-anchor="middle" fill="var(--ink-secondary)" font-size="11" font-family="var(--font-mono)">36°</text>
-                <text x="74" y="205" fill="var(--ink-secondary)" font-size="11" font-family="var(--font-mono)">72°</text>
-                <text x="155" y="205" fill="var(--ink-secondary)" font-size="11" font-family="var(--font-mono)">72°</text>
-                <text x="120" y="230" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">φ : φ : 1  (1.618)</text>
-              </g>
             </svg>
+
+            <div class="preset-row">
+              <button class="preset-btn" data-preset="product" aria-pressed="false">Product UI · 50/35/15</button>
+              <button class="preset-btn" data-preset="web" aria-pressed="true">Brand Web · 35/35/30</button>
+              <button class="preset-btn" data-preset="graphic" aria-pressed="false">Graphic · 30/30/40</button>
+              <button class="preset-btn" data-preset="advertising" aria-pressed="false">Advertising · 20/20/60</button>
+            </div>
           </div>
 
-          <div class="geo-caption">
-            <span id="geoDesc">顶角以底边 8% 连续曲率微润，保留黄金比例的挺拔端庄，消除刺眼锐角。</span>
-            <span class="coord">36°·72°·72°</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Golden Triangle Tension Dial -->
-      <section class="block">
-        <div class="block-head">
-          <div>
-            <h2>跨媒介重心拨盘（Register Dial）</h2>
-            <p class="block-desc">切换顶部四个模式，观察重心坐标如何在黄金三角内平滑移动——同一套基因，适配不同媒介任务。</p>
-          </div>
-          <span class="coord" id="registerBadge">MODE: WEB · 35 / 35 / 30</span>
-        </div>
-
-        <div class="dial-grid">
-          <div class="dial-visual">
-            <svg width="260" height="228" viewBox="0 0 260 228" fill="none" aria-label="黄金三角张力坐标图">
-              <!-- Triangle Frame -->
-              <path d="M126 28 Q130 20 134 28 L222 186 Q226 194 217 194 L43 194 Q34 194 38 186 Z"
-                    fill="var(--bg-canvas)" stroke="var(--border-hairline)" stroke-width="1.5" />
-              <!-- Subtle center guides -->
-              <line x1="130" y1="24" x2="130" y2="194" stroke="var(--border-hairline)" stroke-dasharray="3 4" />
-              <!-- Labels -->
-              <text x="130" y="13" text-anchor="middle" fill="var(--ink-primary)" font-size="12" font-weight="500">秩序 Order</text>
-              <text x="36" y="216" text-anchor="start" fill="var(--ink-primary)" font-size="12" font-weight="500">呼吸 Ease</text>
-              <text x="224" y="216" text-anchor="end" fill="var(--ink-primary)" font-size="12" font-weight="500">锋芒 Signature</text>
-              <!-- Live Coordinate Dot -->
-              <circle id="dialHalo" cx="125" cy="133" r="16" fill="var(--accent-gold)" opacity="0.16" style="transition: all 520ms cubic-bezier(0.22, 1, 0.36, 1);" />
-              <circle id="dialDot" cx="125" cy="133" r="5.5" fill="var(--accent-gold)" style="transition: all 520ms cubic-bezier(0.22, 1, 0.36, 1);" />
+          <!-- Single Unified Living Medium Preview that morphs continuously -->
+          <div class="live-stage" id="liveStage">
+            <svg class="live-stage-bg" viewBox="0 0 600 380" preserveAspectRatio="none" aria-hidden="true">
+              <polygon id="stageFacetA" points="360,0 600,0 600,380 180,380" fill="var(--bg-facet)" />
+              <path id="stageMonument" d="M294 52 Q300 40 306 52 L426 322 Q432 336 416 336 L184 336 Q168 336 174 322 Z"
+                    fill="var(--accent-gold)" opacity="0.08" style="transition: opacity 420ms var(--ease-fluid);" />
             </svg>
-          </div>
 
-          <div class="dial-metrics">
-            <div class="metric-row">
-              <div class="metric-top"><span>秩序 · Order（清晰与零摩擦）</span><span class="val" id="valOrder">35%</span></div>
-              <div class="bar-track"><div class="bar-fill" id="barOrder" style="width:35%"></div></div>
-            </div>
-            <div class="metric-row">
-              <div class="metric-top"><span>呼吸 · Ease（留白与省力体感）</span><span class="val" id="valEase">35%</span></div>
-              <div class="bar-track"><div class="bar-fill" id="barEase" style="width:35%"></div></div>
-            </div>
-            <div class="metric-row">
-              <div class="metric-top"><span>锋芒 · Signature（黄金三角记忆张力）</span><span class="val" id="valSig">30%</span></div>
-              <div class="bar-track"><div class="bar-fill gold" id="barSig" style="width:30%"></div></div>
-            </div>
-            <div class="register-note" id="registerNote">
-              <strong>品牌官网模式：</strong>三要素接近均衡。首屏通过 61.8:38.2 黄金分割与微润三角母题立住气场，长页面滚动保持纸面般的柔和呼吸。
+            <div class="live-stage-content">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="coord" id="stageModeTag" style="color:var(--accent-gold);">REGISTER · BRAND WEB</span>
+                <span class="coord" id="stageMetrics">折面强度 30% · 留白 35%</span>
+              </div>
+
+              <div>
+                <h3 class="live-headline" id="stageHeadline" style="font-size:34px;">少一分尖锐，多十分从容。</h3>
+                <p id="stageCopy" style="font-size:14px; color:var(--ink-secondary); max-width:46ch; margin:10px 0 0;">
+                  当前处于品牌网页重心：主峰与留白均衡对话，黄金折面温和引导视线向下探索。
+                </p>
+              </div>
+
+              <div class="live-ui-strip" id="stageUiStrip">
+                <div class="live-row">
+                  <span>01 · 中央十瓣黄金圆主峰</span>
+                  <span class="coord" style="color:var(--accent-gold);">ANCHORED</span>
+                </div>
+                <div class="live-row">
+                  <span>02 · 36° / 72° 视线斜坡导流</span>
+                  <span class="coord">φ 1.618</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Three Cross-Medium Specimens -->
-      <section class="block">
-        <div class="block-head">
+      <!-- SHRINE III: COSMOLOGY & COLOR PHYSICS -->
+      <section class="shrine-panel" id="shrine-cosmology" role="tabpanel">
+        <div class="panel-head">
           <div>
-            <h2>同源跨媒介三标本（Living Proof）</h2>
-            <p class="block-desc">软件界面、平面海报、广告传播共用完全相同的色彩、字体与黄金三角语法——遮掉 Logo 仍是一家人。</p>
+            <h2>省力法则：为什么“万物皆三角”却不刺眼？</h2>
+            <p>用 Anthropic 的温润宣纸底色与 90/8/2 色彩配额托住几何锋芒，用《塞尔达传说》大中小三角法则统领全局视线。</p>
           </div>
-          <span class="coord">DE-BRANDING TEST</span>
+          <span class="coord">OKLCH · 90 / 8 / 2</span>
         </div>
 
-        <div class="specimens">
-          <!-- 1. Product UI -->
-          <article class="specimen-card">
-            <div class="specimen-preview" style="justify-content:center; gap:10px;">
-              <div class="ui-mini-row active">
-                <span class="ui-mini-left">
-                  <svg width="9" height="10" viewBox="0 0 100 120" fill="none"><path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--accent-gold)"/></svg>
-                  <span>00 · 黄金三角公理</span>
-                </span>
-                <span class="coord">活跃</span>
-              </div>
-              <div class="ui-mini-row">
-                <span class="ui-mini-left">
-                  <span style="width:9px;height:9px;border-radius:99px;background:var(--border-hairline);display:inline-block;"></span>
-                  <span>01 · OKLCH 纸感色阶</span>
-                </span>
-                <span class="coord">已审</span>
-              </div>
-              <div class="ui-mini-row">
-                <span class="ui-mini-left">
-                  <span style="width:9px;height:9px;border-radius:99px;background:var(--border-hairline);display:inline-block;"></span>
-                  <span>02 · 微润顶角规范</span>
-                </span>
-                <span class="coord">草案</span>
-              </div>
-            </div>
-            <div class="specimen-meta">
-              <h3>产品与工具界面</h3>
-              <p>秩序 50% · 呼吸 35% · 锋芒 15%。零重阴影、零冗余装饰，微润三角仅作为安静的焦点锚点。</p>
-            </div>
-          </article>
-
-          <!-- 2. Graphic Editorial -->
-          <article class="specimen-card">
-            <div class="specimen-preview">
-              <svg class="poster-facet" viewBox="0 0 320 256" preserveAspectRatio="none" aria-hidden="true">
-                <polygon points="198,0 320,0 320,256 96,256" fill="var(--bg-facet)" />
-              </svg>
-              <div class="coord" style="position:relative;z-index:1;">ISSUE 01 · AUTUMN</div>
-              <div class="poster-title">安静的几何秩序</div>
-              <div class="poster-foot">
-                <span>MEI_ME_DAN STUDIO</span>
-                <span>φ 1.618</span>
-              </div>
-            </div>
-            <div class="specimen-meta">
-              <h3>平面与出版物料</h3>
-              <p>秩序 30% · 呼吸 30% · 锋芒 40%。用 2.3% 明度差的隐光折面与端庄衬线构建高级纸面张力。</p>
-            </div>
-          </article>
-
-          <!-- 3. Advertising Quiet Dominance -->
-          <article class="specimen-card">
-            <div class="specimen-preview ad-stage">
-              <svg class="poster-facet" viewBox="0 0 320 256" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M156 34 Q160 26 164 34 L242 224 Q246 234 235 234 L85 234 Q74 234 78 224 Z"
-                      fill="var(--accent-gold)" opacity="0.22" />
-              </svg>
-              <div class="ad-phrase">少一分尖锐<br/>多十分从容</div>
-              <div class="coord" style="position:relative;z-index:1;color:var(--accent-gold);">MEI_ME_DAN · 36°</div>
-            </div>
-            <div class="specimen-meta">
-              <h3>广告与品牌传播</h3>
-              <p>秩序 20% · 呼吸 20% · 锋芒 60%。巨幅微润黄金三角 + 一句端庄宣言，在嘈杂环境里以静制动。</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- 90 / 8 / 2 Color Physics -->
-      <section class="block">
-        <div class="block-head">
+        <div class="cosmo-grid">
           <div>
-            <h2>90 / 8 / 2 色彩物理配额</h2>
-            <p class="block-desc">绝大多数面积归于温润宣纸底色，极少比例用于墨色文字与陶土铜金信号色——这是久看不累的物理基础。</p>
-          </div>
-          <span class="coord">OKLCH PERCEPTUAL SPACE</span>
-        </div>
+            <div class="ratio-strip" role="img" aria-label="90% 宣纸底色，8% 墨炭字色，2% 陶土铜金">
+              <div class="r90">90% 温润宣纸底色与 2% 明度差折面</div>
+              <div class="r8" title="8% 深松烟墨"></div>
+              <div class="r2" title="2% 陶土铜金"></div>
+            </div>
 
-        <div class="ratio-bar" role="img" aria-label="90% 纸面底色，8% 墨炭字色，2% 黄金信号色">
-          <div class="ratio-90">90% 温润画布与纸面层次</div>
-          <div class="ratio-8" title="8% 端庄墨色"></div>
-          <div class="ratio-2" title="2% 黄金信号色"></div>
-        </div>
+            <div class="principle-list">
+              <div class="principle-item">
+                <svg width="14" height="16" viewBox="0 0 100 120" fill="none" style="flex-shrink:0;margin-top:3px;"><path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--accent-gold)"/></svg>
+                <div>
+                  <strong>大三角定主峰（Landmark Gravity）</strong>
+                  <span>一屏只立一座最高视觉引力中心（如中央十瓣黄金圆），彻底消除分散平权与信息焦虑。</span>
+                </div>
+              </div>
+              <div class="principle-item">
+                <svg width="14" height="16" viewBox="0 0 100 120" fill="none" style="flex-shrink:0;margin-top:3px;"><path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" fill="var(--ink-primary)"/></svg>
+                <div>
+                  <strong>中三角导视线（Sightline Slopes）</strong>
+                  <span>利用 36° 与 72° 的隐光折面自然铺出视线斜坡，不用粗暴箭头也能引导下一步探索。</span>
+                </div>
+              </div>
+              <div class="principle-item">
+                <svg width="14" height="16" viewBox="0 0 100 120" fill="none" style="flex-shrink:0;margin-top:3px;"><path d="M45 14 Q50 4 55 14 L88 102 Q92 112 81 112 L19 112 Q8 112 12 102 Z" stroke="var(--accent-gold)" stroke-width="9"/></svg>
+                <div>
+                  <strong>静态隐纹，动态显骨（Quiet at Rest, Alive on Touch）</strong>
+                  <span>静止时所有三角拼合缝隙控制在 1.5%–3% 明度差，极其省力；触碰时流畅舒展、旋转与递归生长。</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div class="swatches">
-          <div class="swatch">
-            <div class="swatch-chip" style="background:var(--bg-canvas)"></div>
-            <div class="swatch-name">宣纸主画布</div>
-            <div class="swatch-token">--bg-canvas</div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-chip" style="background:var(--bg-facet)"></div>
-            <div class="swatch-name">隐光三角折面</div>
-            <div class="swatch-token">--bg-facet</div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-chip" style="background:var(--ink-primary)"></div>
-            <div class="swatch-name">深松烟墨</div>
-            <div class="swatch-token">--ink-primary</div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-chip" style="background:var(--accent-gold)"></div>
-            <div class="swatch-name">陶土铜金（2%）</div>
-            <div class="swatch-token">--accent-gold</div>
-          </div>
+          <aside class="anatomy-card">
+            <div>
+              <div class="coord" style="color:var(--accent-gold); margin-bottom:8px;">OKLCH SWATCHES</div>
+              <h3>宣纸、松烟与铜金</h3>
+              <p>拒绝纯黑 #000 与纯白 #FFF 的视网膜硬冲击。所有折面色彩均在感知均匀的 OKLCH 空间内微移，昼夜皆温润。</p>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div class="live-row"><span style="display:inline-flex;align-items:center;gap:10px;"><i style="width:14px;height:14px;background:var(--bg-canvas);border:1px solid var(--border-hairline);clip-path:polygon(50% 8%,94% 92%,6% 92%);display:inline-block;"></i>宣纸主画布</span><span class="coord">--bg-canvas</span></div>
+              <div class="live-row"><span style="display:inline-flex;align-items:center;gap:10px;"><i style="width:14px;height:14px;background:var(--bg-facet-deep);clip-path:polygon(50% 8%,94% 92%,6% 92%);display:inline-block;"></i>三角折面光</span><span class="coord">--bg-facet</span></div>
+              <div class="live-row"><span style="display:inline-flex;align-items:center;gap:10px;"><i style="width:14px;height:14px;background:var(--ink-primary);clip-path:polygon(50% 8%,94% 92%,6% 92%);display:inline-block;"></i>深松烟墨</span><span class="coord">--ink-primary</span></div>
+              <div class="live-row"><span style="display:inline-flex;align-items:center;gap:10px;"><i style="width:14px;height:14px;background:var(--accent-gold);clip-path:polygon(50% 8%,94% 92%,6% 92%);display:inline-block;"></i>陶土铜金</span><span class="coord">--accent-gold</span></div>
+            </div>
+          </aside>
         </div>
       </section>
     </main>
 
     <footer>
-      <span>Mei_me_dan · 持续进化的跨媒介美学元体系</span>
-      <span class="coord">ORDER × SIGNATURE × EASE · φ 1.618</span>
+      <span>Mei_me_dan v0.2 · 黄金三角宇宙观与塞尔达式空间交互实验场</span>
+      <span class="coord">10 × 36° = 360° · ORDER × SIGNATURE × EASE</span>
     </footer>
   </div>
 
   <script>
-    const registers = {
-      product: {
-        order: 50, ease: 35, sig: 15,
-        badge: 'MODE: PRODUCT · 50 / 35 / 15',
-        note: '<strong>产品与工具界面模式：</strong>效率与省力优先。背景折面退隐至最轻，微润三角只出现在导航焦点与关键状态，保证 8 小时专注不疲劳。'
-      },
-      web: {
-        order: 35, ease: 35, sig: 30,
-        badge: 'MODE: WEB · 35 / 35 / 30',
-        note: '<strong>品牌官网模式：</strong>三要素接近均衡。首屏通过 61.8:38.2 黄金分割与微润三角母题立住气场，长页面滚动保持纸面般的柔和呼吸。'
-      },
-      graphic: {
-        order: 30, ease: 30, sig: 40,
-        badge: 'MODE: GRAPHIC · 30 / 30 / 40',
-        note: '<strong>平面与出版模式：</strong>放大黄金比例切分与隐光折面的存在感，配合大方留白与端庄衬线，形成鲜明的家族出版物气质。'
-      },
-      advertising: {
-        order: 20, ease: 20, sig: 60,
-        badge: 'MODE: ADVERTISING · 20 / 20 / 60',
-        note: '<strong>广告传播模式：</strong>锋芒拉满至 60%。以巨幅微润黄金三角和极简宣言实现 3 秒记忆锁定，同时仍靠大留白守住端庄静气。'
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const INV_PHI = 1 / PHI; // 0.6180339887
+
+    /* ============================================================
+       DISCOVERY COMPASS (Quiet Zelda Korok-style 3-Apex Resonance)
+       ============================================================ */
+    const discoveries = { bloom: false, split: false, play: false };
+    let harmonyTriggered = false;
+
+    function unlockDiscovery(key) {
+      if (discoveries[key]) return;
+      discoveries[key] = true;
+      const map = { bloom: 'pipBloom', split: 'pipSplit', play: 'pipPlay' };
+      const pip = document.getElementById(map[key]);
+      if (pip) {
+        pip.classList.add('lit');
+        pip.querySelector('path').setAttribute('fill', 'var(--accent-gold)');
       }
-    };
+      const count = Object.values(discoveries).filter(Boolean).length;
+      const text = document.getElementById('compassText');
+      const compass = document.getElementById('compass');
+      if (count === 3) {
+        text.textContent = '黄金完形 3/3';
+        compass.classList.add('complete');
+        if (!harmonyTriggered) {
+          harmonyTriggered = true;
+          const ring = document.getElementById('harmonyRing');
+          ring.classList.remove('pulse');
+          void ring.offsetWidth;
+          ring.classList.add('pulse');
+          const hint = document.getElementById('landmarkHint');
+          hint.textContent = '✦ 三元印记已点亮 · 万物皆三角，秩序、锋芒与呼吸已成完形';
+          hint.classList.add('highlight');
+        }
+      } else {
+        text.textContent = `探索 ${count}/3`;
+      }
+    }
 
-    // Barycentric vertices inside the SVG triangle: Order(130,24), Ease(38,194), Signature(222,194)
-    function updateDial(mode) {
-      const r = registers[mode];
-      const wO = r.order / 100, wE = r.ease / 100, wS = r.sig / 100;
-      const x = wO * 130 + wE * 38 + wS * 222;
-      const y = wO * 24  + wE * 194 + wS * 194;
+    /* ============================================================
+       HELPER: BUILD A 10-TRIANGLE GOLDEN CIRCLE (10 × 36° = 360°)
+       Used across brand mark, toggle thumb, avatars, and barycentric puck!
+       ============================================================ */
+    function renderMiniRosette(container, radius, opts = {}) {
+      const { alternatingAccent = false, ringCutout = 0, rotateDeg = -90 } = opts;
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const a0 = ((rotateDeg + i * 36 - 18) * Math.PI) / 180;
+        const a1 = ((rotateDeg + i * 36 + 18) * Math.PI) / 180;
+        const x1 = radius * Math.cos(a0), y1 = radius * Math.sin(a0);
+        const x2 = radius * Math.cos(a1), y2 = radius * Math.sin(a1);
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        if (ringCutout > 0) {
+          const ix1 = ringCutout * Math.cos(a0), iy1 = ringCutout * Math.sin(a0);
+          const ix2 = ringCutout * Math.cos(a1), iy2 = ringCutout * Math.sin(a1);
+          poly.setAttribute('points', `${ix1.toFixed(2)},${iy1.toFixed(2)} ${x1.toFixed(2)},${y1.toFixed(2)} ${x2.toFixed(2)},${y2.toFixed(2)} ${ix2.toFixed(2)},${iy2.toFixed(2)}`);
+        } else {
+          poly.setAttribute('points', `0,0 ${x1.toFixed(2)},${y1.toFixed(2)} ${x2.toFixed(2)},${y2.toFixed(2)}`);
+        }
+        const shades = ['var(--bg-surface)', 'var(--bg-facet)', 'var(--bg-facet-deep)', 'var(--bg-facet-light)'];
+        let fill = alternatingAccent && i === 0 ? 'var(--accent-gold)' : shades[i % 4];
+        if (opts.accentAll) fill = i % 2 === 0 ? 'var(--accent-gold)' : 'var(--accent-gold-bright)';
+        if (opts.inkMode) fill = i === 0 ? 'var(--accent-gold)' : (i % 2 === 0 ? 'var(--ink-primary)' : 'var(--ink-secondary)');
+        poly.setAttribute('fill', fill);
+        poly.setAttribute('stroke', 'var(--accent-gold)');
+        poly.setAttribute('stroke-width', opts.strokeWidth || '0.9');
+        poly.setAttribute('stroke-opacity', opts.alwaysShowStroke ? '0.45' : 'var(--xray-stroke-opacity)');
+        container.appendChild(poly);
+      }
+    }
 
-      document.documentElement.setAttribute('data-register', mode);
-      document.getElementById('dialDot').setAttribute('cx', x.toFixed(1));
-      document.getElementById('dialDot').setAttribute('cy', y.toFixed(1));
-      document.getElementById('dialHalo').setAttribute('cx', x.toFixed(1));
-      document.getElementById('dialHalo').setAttribute('cy', y.toFixed(1));
+    renderMiniRosette(document.getElementById('brandRosette'), 44, { alternatingAccent: true, alwaysShowStroke: true, strokeWidth: '1.1' });
+    renderMiniRosette(document.getElementById('toggleThumbSvg'), 44, { inkMode: true, strokeWidth: '1.4' });
+    renderMiniRosette(document.getElementById('baryPuckRosette'), 10.5, { accentAll: true, strokeWidth: '0.6' });
 
-      document.getElementById('valOrder').textContent = r.order + '%';
-      document.getElementById('valEase').textContent  = r.ease + '%';
-      document.getElementById('valSig').textContent   = r.sig + '%';
-      document.getElementById('barOrder').style.width = r.order + '%';
-      document.getElementById('barEase').style.width  = r.ease + '%';
-      document.getElementById('barSig').style.width   = r.sig + '%';
-      document.getElementById('registerBadge').textContent = r.badge;
-      document.getElementById('registerNote').innerHTML = r.note;
+    // Build 3 Triangle-Constructed Circular Avatars in Shrine 1
+    const avatarTrio = document.getElementById('avatarTrio');
+    [
+      { label: '十瓣纸圆', opts: { alternatingAccent: true, alwaysShowStroke: false } },
+      { label: '十瓣墨轮', opts: { inkMode: true, alwaysShowStroke: false } },
+      { label: '十瓣金环', opts: { accentAll: true, ringCutout: 18, alwaysShowStroke: true } }
+    ].forEach(item => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', '58');
+      svg.setAttribute('height', '58');
+      svg.setAttribute('viewBox', '-50 -50 100 100');
+      svg.style.cssText = 'cursor:pointer; transition: transform 420ms cubic-bezier(0.22,1,0.36,1);';
+      let rot = 0;
+      svg.addEventListener('click', () => {
+        rot += 36;
+        svg.style.transform = `rotate(${rot}deg)`;
+        unlockDiscovery('play');
+      });
+      renderMiniRosette(svg, 46, item.opts);
+      const cap = document.createElement('span');
+      cap.className = 'coord';
+      cap.textContent = item.label;
+      wrap.appendChild(svg);
+      wrap.appendChild(cap);
+      avatarTrio.appendChild(wrap);
+    });
 
-      document.querySelectorAll('[data-set-register]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.setRegister === mode));
+    /* ============================================================
+       EXACT GOLDEN TRIANGLE & GNOMON ROBINSON SUBDIVISION ENGINE
+       Acute (36-72-72):  A = 36° apex, AB = AC = φ, BC = 1
+         P = A + (1/φ)(B - A)
+         -> Acute(C, P, B) + Gnomon(P, C, A)
+       Gnomon (108-36-36): A = 108° apex, AB = AC = 1, BC = φ
+         Q = B + (1/φ)(C - B)
+         -> Acute(B, Q, A) + Gnomon(Q, A, C)
+       ============================================================ */
+    let currentShape = 'circle';
+    let triangles = [];
+    let historyStack = [];
+    let bloomAmount = 0;      // 0..1
+    let lightAngleDeg = 36;   // 0..360
+
+    function lerpPt(p1, p2, t) {
+      return [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t];
+    }
+
+    function createInitialTriangles(shape) {
+      const cx = 220, cy = 220;
+      if (shape === 'circle') {
+        const R = 166;
+        const list = [];
+        for (let i = 0; i < 10; i++) {
+          const deg0 = -90 + i * 36 - 18;
+          const deg1 = -90 + i * 36 + 18;
+          const rad0 = (deg0 * Math.PI) / 180;
+          const rad1 = (deg1 * Math.PI) / 180;
+          const A = [cx, cy];
+          const B = [cx + R * Math.cos(rad0), cy + R * Math.sin(rad0)];
+          const C = [cx + R * Math.cos(rad1), cy + R * Math.sin(rad1)];
+          list.push({ type: 'acute', pts: [A, B, C], depth: 0, sector: i });
+        }
+        return list;
+      }
+      if (shape === 'acute') {
+        // Exact 36-72-72 acute golden triangle centered cleanly
+        const base = 196;
+        const height = base * Math.sqrt(PHI * PHI - 0.25); // ~301.6
+        const topY = cy - height * 0.52;
+        const botY = topY + height;
+        return [{
+          type: 'acute',
+          pts: [[cx, topY], [cx - base / 2, botY], [cx + base / 2, botY]],
+          depth: 0,
+          sector: 0
+        }];
+      }
+      // Gnomon: exact 108-36-36 obtuse golden triangle
+      const base = 368;
+      const leg = base / PHI;
+      const height = Math.sqrt(leg * leg - (base / 2) * (base / 2)); // ~133.7
+      const topY = cy - height * 0.45;
+      const botY = topY + height;
+      return [{
+        type: 'gnomon',
+        pts: [[cx, topY], [cx - base / 2, botY], [cx + base / 2, botY]],
+        depth: 0,
+        sector: 0
+      }];
+    }
+
+    function subdivideOne(tri) {
+      const [A, B, C] = tri.pts;
+      const d = tri.depth + 1;
+      if (tri.type === 'acute') {
+        const P = lerpPt(A, B, INV_PHI);
+        return [
+          { type: 'acute', pts: [C, P, B], depth: d, sector: tri.sector },
+          { type: 'gnomon', pts: [P, C, A], depth: d, sector: tri.sector }
+        ];
+      } else {
+        const Q = lerpPt(B, C, INV_PHI);
+        return [
+          { type: 'acute', pts: [B, Q, A], depth: d, sector: tri.sector },
+          { type: 'gnomon', pts: [Q, A, C], depth: d, sector: tri.sector }
+        ];
+      }
+    }
+
+    function computeFacetFill(tri, idx) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const [A, B, C] = tri.pts;
+      const gx = (A[0] + B[0] + C[0]) / 3 - 220;
+      const gy = (A[1] + B[1] + C[1]) / 3 - 220;
+      const angle = Math.atan2(gy, gx);
+      const lightRad = ((lightAngleDeg - 90) * Math.PI) / 180;
+      // Subtle paper fold shading based on orientation relative to light direction
+      const alignment = Math.cos(angle - lightRad); // -1..1
+      const typeBias = tri.type === 'acute' ? 0.008 : -0.012;
+      const depthBias = Math.min(tri.depth, 5) * 0.004 * (tri.type === 'acute' ? 1 : -1);
+
+      // Gentle accent copper-gold touch on the topmost acute focus or deep recursive seeds
+      if (tri.depth >= 2 && idx % 7 === 0) {
+        return isDark ? 'oklch(0.32 0.048 56)' : 'oklch(0.925 0.036 58)';
+      }
+
+      if (isDark) {
+        const L = Math.max(0.18, Math.min(0.30, 0.228 + alignment * 0.026 + typeBias + depthBias));
+        return `oklch(${L.toFixed(3)} 0.011 60)`;
+      } else {
+        const L = Math.max(0.915, Math.min(0.992, 0.962 + alignment * 0.021 + typeBias + depthBias));
+        return `oklch(${L.toFixed(3)} 0.011 73)`;
+      }
+    }
+
+    function renderLandmark() {
+      const layer = document.getElementById('meshLayer');
+      const isXray = document.documentElement.getAttribute('data-xray') === 'true';
+      layer.innerHTML = '';
+
+      triangles.forEach((tri, idx) => {
+        const [A, B, C] = tri.pts;
+        const gx = (A[0] + B[0] + C[0]) / 3;
+        const gy = (A[1] + B[1] + C[1]) / 3;
+
+        // Radial bloom vector from center (220, 220)
+        const dx = gx - 220;
+        const dy = gy - 220;
+        const dist = Math.hypot(dx, dy) || 1;
+        const offset = bloomAmount * (currentShape === 'circle' ? 28 : 22);
+        const tx = (dx / dist) * offset;
+        const ty = (dy / dist) * offset;
+
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('class', 'tri-cell');
+        poly.setAttribute('points', `${A[0].toFixed(2)},${A[1].toFixed(2)} ${B[0].toFixed(2)},${B[1].toFixed(2)} ${C[0].toFixed(2)},${C[1].toFixed(2)}`);
+        poly.setAttribute('fill', computeFacetFill(tri, idx));
+        poly.setAttribute('stroke', isXray ? 'var(--accent-gold)' : 'var(--border-hairline)');
+        poly.setAttribute('stroke-width', isXray ? '1.15' : '0.85');
+        poly.setAttribute('stroke-opacity', isXray ? '0.78' : '0.68');
+        poly.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)`;
+
+        // Gentle breathing lift on hover
+        poly.addEventListener('mouseenter', () => {
+          const lift = offset + 5.5;
+          poly.style.transform = `translate(${((dx / dist) * lift).toFixed(2)}px, ${((dy / dist) * lift).toFixed(2)}px)`;
+        });
+        poly.addEventListener('mouseleave', () => {
+          poly.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)`;
+        });
+
+        // Click to recursively subdivide this exact triangle!
+        poly.addEventListener('click', () => {
+          if (triangles.length >= 260) {
+            document.getElementById('landmarkHint').textContent = '已达 260 片黄金织体上限 · 可点「撤销」或「复原」重新创作';
+            return;
+          }
+          historyStack.push(triangles.slice());
+          const children = subdivideOne(tri);
+          triangles.splice(idx, 1, ...children);
+          unlockDiscovery('split');
+          updateMeshHint();
+          renderLandmark();
+        });
+
+        layer.appendChild(poly);
       });
     }
 
-    document.querySelectorAll('[data-set-register]').forEach(btn => {
-      btn.addEventListener('click', () => updateDial(btn.dataset.setRegister));
+    function updateMeshHint() {
+      if (harmonyTriggered) return;
+      const acuteCount = triangles.filter(t => t.type === 'acute').length;
+      const gnomonCount = triangles.length - acuteCount;
+      document.getElementById('landmarkHint').textContent =
+        `当前共 ${triangles.length} 片（锐角黄金三角 ${acuteCount} · 钝角黄金诺蒙 ${gnomonCount}）· 点击任意一片继续分裂`;
+    }
+
+    function resetShape(shape) {
+      currentShape = shape;
+      historyStack = [];
+      triangles = createInitialTriangles(shape);
+      document.querySelectorAll('[data-shape]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.shape === shape));
+      });
+      updateMeshHint();
+      renderLandmark();
+    }
+
+    document.querySelectorAll('[data-shape]').forEach(btn => {
+      btn.addEventListener('click', () => resetShape(btn.dataset.shape));
     });
 
-    // Theme toggle
+    const bloomRange = document.getElementById('bloomRange');
+    bloomRange.addEventListener('input', e => {
+      const v = Number(e.target.value);
+      bloomAmount = v / 100;
+      e.target.style.setProperty('--val', v + '%');
+      if (v >= 20) unlockDiscovery('bloom');
+      renderLandmark();
+    });
+
+    const lightRange = document.getElementById('lightRange');
+    lightRange.addEventListener('input', e => {
+      lightAngleDeg = Number(e.target.value);
+      e.target.style.setProperty('--val', (lightAngleDeg / 3.6).toFixed(1) + '%');
+      renderLandmark();
+    });
+
+    document.getElementById('btnSubAll').addEventListener('click', () => {
+      if (triangles.length * 2 > 320) {
+        document.getElementById('landmarkHint').textContent = '整轮递归将超过 320 片 · 可单独点击某几片局部雕琢';
+        return;
+      }
+      historyStack.push(triangles.slice());
+      triangles = triangles.flatMap(subdivideOne);
+      unlockDiscovery('split');
+      updateMeshHint();
+      renderLandmark();
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      if (!historyStack.length) return;
+      triangles = historyStack.pop();
+      updateMeshHint();
+      renderLandmark();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      bloomAmount = 0;
+      bloomRange.value = 0;
+      bloomRange.style.setProperty('--val', '0%');
+      resetShape(currentShape);
+    });
+
+    /* ============================================================
+       TOPBAR CONTROLS: X-RAY & THEME
+       ============================================================ */
+    const xrayBtn = document.getElementById('xrayToggle');
+    xrayBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-xray') !== 'true';
+      document.documentElement.setAttribute('data-xray', String(next));
+      xrayBtn.setAttribute('aria-pressed', String(next));
+      if (next) unlockDiscovery('bloom');
+      renderLandmark();
+    });
+
     const themeBtn = document.getElementById('themeToggle');
     themeBtn.addEventListener('click', () => {
-      const html = document.documentElement;
-      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      html.setAttribute('data-theme', next);
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
       themeBtn.textContent = next === 'light' ? '深曜石模式' : '宣纸日间模式';
+      renderLandmark();
     });
 
-    // Geometry view toggle
-    const geoSoftBtn = document.getElementById('geoSoft');
-    const geoMathBtn = document.getElementById('geoMath');
-    const layerSoft = document.getElementById('layerSoft');
-    const layerMath = document.getElementById('layerMath');
-    const geoDesc = document.getElementById('geoDesc');
-
-    geoSoftBtn.addEventListener('click', () => {
-      geoSoftBtn.setAttribute('aria-pressed', 'true');
-      geoMathBtn.setAttribute('aria-pressed', 'false');
-      layerSoft.style.display = '';
-      layerMath.style.display = 'none';
-      geoDesc.textContent = '顶角以底边 8% 连续曲率微润，保留黄金比例的挺拔端庄，消除刺眼锐角。';
+    /* ============================================================
+       SHRINE PORTAL SWITCHING (Focus 1 Shrine at a time)
+       ============================================================ */
+    document.querySelectorAll('.shrine-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.shrine;
+        document.querySelectorAll('.shrine-tab').forEach(t => {
+          t.setAttribute('aria-selected', String(t === tab));
+        });
+        document.querySelectorAll('.shrine-panel').forEach(p => {
+          p.classList.toggle('active', p.id === `shrine-${target}`);
+        });
+      });
     });
 
-    geoMathBtn.addEventListener('click', () => {
-      geoSoftBtn.setAttribute('aria-pressed', 'false');
-      geoMathBtn.setAttribute('aria-pressed', 'true');
-      layerSoft.style.display = 'none';
-      layerMath.style.display = '';
-      geoDesc.textContent = '平分 72° 底角即可无限递归裂变为更小的锐角黄金三角与钝角黄金诺蒙，衍生全套比例尺。';
+    /* ============================================================
+       SHRINE I: TRIANGULAR ATOMS INTERACTIVITY
+       ============================================================ */
+    const triToggle = document.getElementById('triToggle');
+    const toggleState = document.getElementById('toggleState');
+    triToggle.addEventListener('click', () => {
+      const next = triToggle.getAttribute('aria-checked') !== 'true';
+      triToggle.setAttribute('aria-checked', String(next));
+      toggleState.textContent = next ? 'ON · 72°' : 'OFF · 0°';
+      unlockDiscovery('play');
     });
 
-    updateDial('web');
+    // 10-Triangle Circular Progress Ring
+    let ringSteps = 6;
+    const ringSvg = document.getElementById('ringProgressSvg');
+    function renderProgressRing() {
+      ringSvg.innerHTML = '';
+      const cx = 60, cy = 60, R = 50, rIn = 23;
+      for (let i = 0; i < 10; i++) {
+        const a0 = ((-90 + i * 36 - 16.5) * Math.PI) / 180;
+        const a1 = ((-90 + i * 36 + 16.5) * Math.PI) / 180;
+        const x1 = cx + R * Math.cos(a0), y1 = cy + R * Math.sin(a0);
+        const x2 = cx + R * Math.cos(a1), y2 = cy + R * Math.sin(a1);
+        const ix1 = cx + rIn * Math.cos(a0), iy1 = cy + rIn * Math.sin(a0);
+        const ix2 = cx + rIn * Math.cos(a1), iy2 = cy + rIn * Math.sin(a1);
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('class', 'ring-petal');
+        poly.setAttribute('points', `${ix1.toFixed(1)},${iy1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${ix2.toFixed(1)},${iy2.toFixed(1)}`);
+        const active = i < ringSteps;
+        poly.setAttribute('fill', active ? 'var(--accent-gold)' : 'var(--bg-facet-deep)');
+        poly.setAttribute('opacity', active ? (0.55 + (i / 10) * 0.45).toFixed(2) : '0.85');
+        poly.addEventListener('click', () => {
+          ringSteps = i + 1;
+          document.getElementById('ringVal').textContent = `${ringSteps * 10}% · ${ringSteps}/10`;
+          unlockDiscovery('play');
+          renderProgressRing();
+        });
+        ringSvg.appendChild(poly);
+      }
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', '60');
+      txt.setAttribute('y', '64');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-family', 'var(--font-mono)');
+      txt.setAttribute('font-size', '12');
+      txt.setAttribute('fill', 'var(--ink-primary)');
+      txt.textContent = `${ringSteps * 10}%`;
+      ringSvg.appendChild(txt);
+    }
+    renderProgressRing();
+
+    const atomSlider = document.getElementById('atomSlider');
+    atomSlider.addEventListener('input', e => {
+      const v = Number(e.target.value);
+      e.target.style.setProperty('--val', v + '%');
+      document.getElementById('atomSliderVal').textContent = v.toFixed(1) + '%';
+      unlockDiscovery('play');
+    });
+
+    document.querySelectorAll('[data-play-atom]').forEach(btn => {
+      btn.addEventListener('click', () => unlockDiscovery('play'));
+    });
+
+    /* ============================================================
+       SHRINE II: DRAGGABLE BARYCENTRIC GOLDEN TRIANGLE DIAL
+       Vertices: Order(140,26), Ease(32,216), Signature(248,216)
+       ============================================================ */
+    const V_O = [140, 26], V_E = [32, 216], V_S = [248, 216];
+    const presets = {
+      product:     { o: 50, e: 35, s: 15, label: 'PRODUCT UI' },
+      web:         { o: 35, e: 35, s: 30, label: 'BRAND WEB' },
+      graphic:     { o: 30, e: 30, s: 40, label: 'GRAPHIC / EDITORIAL' },
+      advertising: { o: 20, e: 20, s: 60, label: 'ADVERTISING' }
+    };
+
+    function applyBaryWeights(o, e, s, activePreset = null) {
+      const sum = o + e + s || 1;
+      const wO = o / sum, wE = e / sum, wS = s / sum;
+      const pO = Math.round(wO * 100);
+      const pE = Math.round(wE * 100);
+      const pS = 100 - pO - pE;
+
+      const px = wO * V_O[0] + wE * V_E[0] + wS * V_S[0];
+      const py = wO * V_O[1] + wE * V_E[1] + wS * V_S[1];
+
+      document.getElementById('baryPuck').setAttribute('transform', `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
+      document.getElementById('baryReadout').textContent = `ORDER ${pO}% · EASE ${pE}% · SIGNATURE ${pS}%`;
+
+      // Continuously morph the live medium stage!
+      const stage = document.getElementById('liveStage');
+      const headline = document.getElementById('stageHeadline');
+      const copy = document.getElementById('stageCopy');
+      const uiStrip = document.getElementById('stageUiStrip');
+      const monument = document.getElementById('stageMonument');
+      const modeTag = document.getElementById('stageModeTag');
+      const metrics = document.getElementById('stageMetrics');
+
+      const isHighSig = pS >= 48;
+      const isProduct = pO >= 45;
+
+      stage.style.background = isHighSig ? 'var(--ink-primary)' : 'var(--bg-canvas)';
+      stage.style.color = isHighSig ? 'var(--bg-canvas)' : 'var(--ink-primary)';
+      copy.style.color = isHighSig ? 'color-mix(in srgb, var(--bg-canvas) 74%, transparent)' : 'var(--ink-secondary)';
+
+      headline.style.fontSize = `${Math.round(24 + wS * 34)}px`;
+      monument.setAttribute('opacity', (0.04 + wS * 0.34).toFixed(2));
+      uiStrip.style.opacity = isHighSig ? '0.18' : (0.45 + wO * 0.55).toFixed(2);
+      uiStrip.style.transform = isHighSig ? 'translateY(8px)' : 'translateY(0)';
+
+      if (isHighSig) {
+        modeTag.textContent = 'REGISTER · ADVERTISING / 高锋芒主峰';
+        copy.textContent = '广告模式：剥离一切冗余列表，让巨幅微润黄金三角与一句端庄宣言在 3 秒内以静制动。';
+      } else if (isProduct) {
+        modeTag.textContent = 'REGISTER · PRODUCT UI / 极致秩序省力';
+        copy.textContent = '产品界面模式：折面退隐为极轻呼吸感，高信息清晰度与清晰微交互确保长时专注不疲劳。';
+      } else if (pS >= 36) {
+        modeTag.textContent = 'REGISTER · GRAPHIC / 出版与平面气场';
+        copy.textContent = '平面模式：放大黄金比例切分与宣纸光影折面，留白如装裱画册般端庄从容。';
+      } else {
+        modeTag.textContent = 'REGISTER · BRAND WEB / 均衡叙事场';
+        copy.textContent = '品牌网页模式：秩序、呼吸与锋芒三元平衡，主峰吸睛、视线自然下引。';
+      }
+
+      metrics.textContent = `锋芒张力 ${pS}% · 留白呼吸 ${pE}%`;
+
+      if (activePreset) {
+        document.documentElement.setAttribute('data-register', activePreset);
+      }
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.preset === activePreset));
+      });
+    }
+
+    function clientToBary(svg, clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 280;
+      const y = ((clientY - rect.top) / rect.height) * 250;
+      const det = (V_E[1] - V_S[1]) * (V_O[0] - V_S[0]) + (V_S[0] - V_E[0]) * (V_O[1] - V_S[1]);
+      let wO = ((V_E[1] - V_S[1]) * (x - V_S[0]) + (V_S[0] - V_E[0]) * (y - V_S[1])) / det;
+      let wE = ((V_S[1] - V_O[1]) * (x - V_S[0]) + (V_O[0] - V_S[0]) * (y - V_S[1])) / det;
+      let wS = 1 - wO - wE;
+      // Clamp cleanly inside triangle with gentle breathing margin
+      wO = Math.max(0.06, wO);
+      wE = Math.max(0.06, wE);
+      wS = Math.max(0.06, wS);
+      return [wO, wE, wS];
+    }
+
+    const barySvg = document.getElementById('barySvg');
+    let draggingBary = false;
+
+    function handleBaryPointer(e) {
+      const [wO, wE, wS] = clientToBary(barySvg, e.clientX, e.clientY);
+      applyBaryWeights(wO, wE, wS, null);
+      unlockDiscovery('play');
+    }
+
+    barySvg.addEventListener('pointerdown', e => {
+      draggingBary = true;
+      barySvg.setPointerCapture(e.pointerId);
+      handleBaryPointer(e);
+    });
+    barySvg.addEventListener('pointermove', e => {
+      if (draggingBary) handleBaryPointer(e);
+    });
+    barySvg.addEventListener('pointerup', () => { draggingBary = false; });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        applyBaryWeights(p.o, p.e, p.s, btn.dataset.preset);
+        unlockDiscovery('play');
+      });
+    });
+
+    // Boot initial sanctuary state
+    resetShape('circle');
+    applyBaryWeights(35, 35, 30, 'web');
   </script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 /*
- * Mei_me_dan Design Tokens v0.1
- * Apple Fluidity × Anthropic Dignity × Effortless Golden Triangle
+ * Mei_me_dan Design Tokens v0.2
+ * Triangular Cosmology × Zelda Spatial Sightlines × Apple Fluidity × Anthropic Dignity
  */
 
 :root {
   /* Golden Triangle Geometry */
-  --phi: 1.618;
+  --phi: 1.6180339887;
   --split-major: 61.8%;
   --split-minor: 38.2%;
   --angle-subtle: 18deg;
@@ -13,20 +13,23 @@
   --angle-base: 72deg;
   --angle-gnomon: 108deg;
 
-  /* Color Physics — Light Mode (Warm Paper & Ink, OKLCH) */
+  /* Color Physics — Light Mode (Warm Xuan Paper & Pine Ink, OKLCH) */
   --bg-canvas: #faf7f2;
   --bg-surface: #fffdf9;
-  --bg-facet: #f2ece2;
-  --border-hairline: #dfd8cc;
+  --bg-facet: #f3ede3;
+  --bg-facet-deep: #ebe3d6;
+  --bg-facet-light: #fcfaf6;
+  --border-hairline: #e2dacd;
   --ink-primary: #1d1a17;
   --ink-secondary: #5d564e;
-  --ink-muted: #8a8278;
+  --ink-muted: #8b8379;
   --accent-gold: #b86b35;
+  --accent-gold-bright: #cf7d42;
   --accent-soft: #f5e6d8;
 
-  /* Natural Diffused Shadows (Warm-tinted, never harsh black) */
-  --shadow-subtle: 0 1px 2px rgba(29, 26, 23, 0.04), 0 8px 24px rgba(29, 26, 23, 0.035);
-  --shadow-float: 0 2px 6px rgba(29, 26, 23, 0.05), 0 18px 42px rgba(29, 26, 23, 0.06);
+  /* Natural Diffused Shadows (Warm-tinted, zero harsh black) */
+  --shadow-subtle: 0 1px 2px rgba(29, 26, 23, 0.035), 0 10px 28px rgba(29, 26, 23, 0.04);
+  --shadow-float: 0 2px 6px rgba(29, 26, 23, 0.045), 0 22px 48px rgba(29, 26, 23, 0.075);
 
   /* Fibonacci × 4px Space Rhythm */
   --space-1: 4px;
@@ -55,24 +58,27 @@
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 160ms;
-  --duration-base: 320ms;
-  --duration-calm: 560ms;
+  --duration-base: 340ms;
+  --duration-calm: 620ms;
 
-  /* Register Defaults (Brand Web) */
+  /* Register & X-Ray State Defaults */
   --register-facet-opacity: 0.9;
-  --register-accent-presence: 1;
+  --xray-stroke-opacity: 0;
 }
 
 @supports (color: oklch(0.975 0.008 75)) {
   :root {
     --bg-canvas: oklch(0.975 0.008 75);
     --bg-surface: oklch(0.992 0.004 75);
-    --bg-facet: oklch(0.952 0.012 72);
-    --border-hairline: oklch(0.885 0.012 72);
+    --bg-facet: oklch(0.952 0.011 72);
+    --bg-facet-deep: oklch(0.925 0.014 70);
+    --bg-facet-light: oklch(0.986 0.006 75);
+    --border-hairline: oklch(0.888 0.012 72);
     --ink-primary: oklch(0.215 0.012 58);
     --ink-secondary: oklch(0.455 0.012 62);
     --ink-muted: oklch(0.615 0.010 65);
-    --accent-gold: oklch(0.620 0.128 52);
+    --accent-gold: oklch(0.615 0.128 52);
+    --accent-gold-bright: oklch(0.675 0.135 54);
     --accent-soft: oklch(0.935 0.028 58);
   }
 }
@@ -81,48 +87,44 @@
 [data-theme="dark"] {
   --bg-canvas: #141210;
   --bg-surface: #1c1917;
-  --bg-facet: #231f1c;
+  --bg-facet: #221e1b;
+  --bg-facet-deep: #2a2521;
+  --bg-facet-light: #191614;
   --border-hairline: #332e29;
   --ink-primary: #f2ede6;
   --ink-secondary: #b0a89e;
   --ink-muted: #847c73;
   --accent-gold: #d6884f;
-  --accent-soft: #312319;
-  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 28px rgba(0, 0, 0, 0.24);
-  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.30), 0 20px 48px rgba(0, 0, 0, 0.36);
+  --accent-gold-bright: #e49a62;
+  --accent-soft: #2e2117;
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.22), 0 12px 30px rgba(0, 0, 0, 0.28);
+  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.30), 0 24px 52px rgba(0, 0, 0, 0.40);
 }
 
 @supports (color: oklch(0.175 0.008 58)) {
   [data-theme="dark"] {
     --bg-canvas: oklch(0.175 0.008 58);
-    --bg-surface: oklch(0.215 0.009 58);
-    --bg-facet: oklch(0.242 0.010 60);
+    --bg-surface: oklch(0.212 0.009 58);
+    --bg-facet: oklch(0.238 0.010 60);
+    --bg-facet-deep: oklch(0.268 0.011 60);
+    --bg-facet-light: oklch(0.195 0.008 58);
     --border-hairline: oklch(0.305 0.010 60);
     --ink-primary: oklch(0.945 0.008 75);
     --ink-secondary: oklch(0.735 0.010 70);
     --ink-muted: oklch(0.575 0.010 68);
     --accent-gold: oklch(0.715 0.122 56);
-    --accent-soft: oklch(0.285 0.036 56);
+    --accent-gold-bright: oklch(0.770 0.128 58);
+    --accent-soft: oklch(0.275 0.034 56);
   }
 }
 
+/* X-Ray Mode: Reveal the Hidden Golden Triangle Skeleton Across Everything */
+[data-xray="true"] {
+  --xray-stroke-opacity: 0.58;
+}
+
 /* Cross-Medium Register Presets */
-[data-register="product"] {
-  --register-facet-opacity: 0.45;
-  --register-accent-presence: 0.85;
-}
-
-[data-register="web"] {
-  --register-facet-opacity: 0.85;
-  --register-accent-presence: 1;
-}
-
-[data-register="graphic"] {
-  --register-facet-opacity: 1;
-  --register-accent-presence: 1.05;
-}
-
-[data-register="advertising"] {
-  --register-facet-opacity: 1;
-  --register-accent-presence: 1.15;
-}
+[data-register="product"] { --register-facet-opacity: 0.45; }
+[data-register="web"] { --register-facet-opacity: 0.85; }
+[data-register="graphic"] { --register-facet-opacity: 1; }
+[data-register="advertising"] { --register-facet-opacity: 1; }
