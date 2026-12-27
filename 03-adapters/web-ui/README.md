@@ -1,23 +1,21 @@
-# 03 · 媒介编译层 · Web & Product Interface
+# 03 · 媒介编译层 · Web & UI 工程落地（v1.0）
 
-将 `Mei_me_dan` 元物理公理编译为可直接用于前端工程的 Design Tokens 与界面规范。
+本目录提供前端可直接消费的 Design Tokens 与网页落地规则，衔接 [`product-elements/`](../product-elements/README.md) 与最高宪法 [`constitution.md`](../../00-manifesto/constitution.md)。
 
 ---
 
-## 媒介重心配置
-
-- **工具与复杂产品（`product`）**：`秩序 50% · 呼吸 35% · 锋芒 15%`
-- **品牌官网与展示页（`web`）**：`秩序 35% · 呼吸 35% · 锋芒 30%`
-
 ## 本目录资产
 
-- [`tokens.json`](./tokens.json) — 平台无关的结构化 Token 源文件（可供 Web、iOS/macOS、Figma、AI Agent 消费）
-- [`tokens.css`](./tokens.css) — 可直接 `@import` 的原生 CSS Custom Properties（支持 Light/Dark 双主题与 4 档媒介 Register）
+- [`tokens.css`](./tokens.css) — 原生 CSS Custom Properties（OKLCH 宣纸/夜墨双境、汇文正楷字栈、黄金角度与阻尼曲线、单光源光晕、书口安全区、语义辅助色）
+- [`tokens.json`](./tokens.json) — 平台无关结构化 Token 源文件（供 Web、iOS/macOS、Figma 与 AI Agent 消费）
 
-## 界面落地 5 条硬规则
+---
 
-1. **卡片去盒化优先**：在工具界面中，优先使用留白距离和 `--bg-surface` 与 `--bg-canvas` 的柔和色差区分区域，仅在边界不清晰时加 `1px solid var(--border-hairline)`。
-2. **单屏单一主按钮**：每个可视区域只允许一个高对比主行动按钮（默认温润墨黑 `--ink-primary` 或品牌铜金 `--accent-gold`），避免到处都是彩色按钮造成视觉焦虑。
-3. **微润黄金三角作为微交互语言**：选中态、导航高亮、下拉箭头、步骤进度均可使用统一的 **Soft Apex Mark**，配合 `--ease-fluid` 平滑过渡。
-4. **自然焦点与按压反馈**：Hover 时以极柔和底色变化（`--bg-facet`）响应；Active 时轻微内收（`scale(0.985)`），传递 Apple 式的真实物理手感。
-5. **宽屏不拉烂阅读行宽**：即便屏幕宽达 2560px，文本流依然锁定在 `max-width: 64ch` 以内，把富余空间留给黄金比例的呼吸感。
+## 网页设计 6 条落地铁律（`web` 模式：骨 35% · 韵 35% · 势 30%）
+
+1. **一页一道单源天光**：全页仅使用一套柔焦羽化的 `36°` 天顶日光锥（可随光标缓慢偏转），严禁在页面中部叠加第二套互不相干的多边形背景造成几何打架。
+2. **引入汇文正楷分包 WebFont**：在 `<head>` 中引入 `https://cdn.jsdelivr.net/gh/eterfinal/ReiFonts@master/HuiwenZhengkai/result.css`，并预置本地仿宋/楷体/文楷兜底栈。
+3. **无框流式长卷**：废弃传统“Hero 框 + 三栏特性卡片框 + 价格方框”的 SaaS 模板；以**主峰（大三角）→ 黄金鱼尾分隔 → 裸落于纸面的内容与交互原子**贯穿全页。
+4. **顶部渐隐与右侧书口安全区**：固定页眉必须自带垂直宣纸渐隐背景；右侧竖排书口题签保留独立外缘通道（正文安全边距 `--margin-folio`），零穿刺、零压字。
+5. **诗词对偶主标题**：核心大标题主动按语义双行对偶断句，钳制最大字号防止窄屏孤字换行。
+6. **轻盈探索感**：在不干扰阅读与转化的前提下，把品牌徽标、分隔与演示模块做成可轻触、可旋转 `36°` 或可触发黄金递归的活体细节。

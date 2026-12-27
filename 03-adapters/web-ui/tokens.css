@@ -1,10 +1,11 @@
 /*
- * Mei_me_dan Design Tokens v0.3
- * Huiwen Letterpress × Borderless 36° Light Architecture × Triangular Cosmology
+ * Mei_me_dan Design Tokens v1.0.0 (Constitutional Release)
+ * 以几何立骨 · 以天光导势 · 以纸墨生韵
+ * Single-Source 36° Light × Huiwen Letterpress × Triangular Cosmology × Zero Nested Boxes
  */
 
 :root {
-  /* Golden Triangle Geometry */
+  /* 1. Golden Triangle Geometry */
   --phi: 1.6180339887;
   --split-major: 61.8%;
   --split-minor: 38.2%;
@@ -13,27 +14,31 @@
   --angle-base: 72deg;
   --angle-gnomon: 108deg;
 
-  /* Light & Paper Physics — Day (Warm Handcrafted Xuan Paper & Pine Ink)
-     NOTE: Hierarchy comes from LIGHT vs. SHADOW, never nested rectangular boxes. */
-  --bg-shadow: #eae2d3;      /* Outer quiet paper shadow (outside the 36° light cone) */
-  --bg-canvas: #f2ebde;      /* Mid-tone warm vintage book paper */
-  --bg-lit: #faf5eb;         /* Bright sunlit paper inside the 36° golden light cone */
-  --bg-facet: #e5dccb;       /* Subtle architectural triangular fold */
-  --bg-facet-deep: #dcd1bd;  /* Deeper paper crease */
+  /* 2. Light & Paper Physics — Day (Handcrafted Xuan Paper & Pine-Soot Ink) */
+  --bg-shadow: #eae2d3;
+  --bg-canvas: #f2ebde;
+  --bg-lit: #faf5eb;
+  --bg-facet: #e5dccb;
+  --bg-facet-deep: #dcd1bd;
   --hairline: rgba(42, 34, 26, 0.14);
   --hairline-soft: rgba(42, 34, 26, 0.08);
-  --ink-primary: #231d17;    /* Vintage letterpress pine-soot ink */
-  --ink-secondary: #5c5145;  /* Muted book ink */
-  --ink-muted: #8a7e70;      /* Margin annotation ink */
-  --accent-gold: #ad5c2a;    /* Cinnabar-copper / warm antique seal ink */
+  --ink-primary: #231d17;
+  --ink-secondary: #5c5145;
+  --ink-muted: #8a7e70;
+  --accent-gold: #ad5c2a;
   --accent-gold-bright: #c8723b;
   --accent-soft: rgba(173, 92, 42, 0.11);
 
-  /* Soft Architectural Glow (Zero harsh drop-shadow boxes) */
+  /* Quiet Semantic Accents (Product States — Warm Low-Chroma) */
+  --status-success: #4d785b;
+  --status-warning: #a67a2e;
+  --status-danger: #9e4332;
+
+  /* 3. Soft Architectural Light & Sculpted Depth */
   --glow-sun: radial-gradient(circle at 50% 42%, rgba(255, 250, 238, 0.92), rgba(250, 245, 235, 0) 68%);
   --shadow-sculpt: 0 12px 32px rgba(35, 29, 23, 0.06);
 
-  /* Fibonacci × 4px Space Rhythm */
+  /* 4. Fibonacci × 4px Space Rhythm & Book Margins */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -42,19 +47,29 @@
   --space-6: 52px;
   --space-7: 84px;
   --space-8: 136px;
-
-  /* Vintage Letterpress Book Typography (Huiwen-ZhengKai Primary) */
-  --font-book: "Huiwen-ZhengKai", "STFangsong", "Kaiti SC", "LXGW WenKai", "Songti SC", Georgia, serif;
-  --font-latin: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Huiwen-ZhengKai", Georgia, serif;
-  --font-mono: "Baskerville", "SF Mono", ui-monospace, serif;
+  --margin-folio: clamp(28px, 7vw, 96px);
   --measure-max: 58ch;
 
-  /* Apple-grade Critically Damped Motion */
+  /* 5. Letterpress Typography (Huiwen-ZhengKai Primary) */
+  --font-book: "Huiwen-ZhengKai", "STFangsong", "Kaiti SC", "LXGW WenKai", "Songti SC", Georgia, serif;
+  --font-latin: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Huiwen-ZhengKai", Georgia, serif;
+  --font-code: "LXGW WenKai Mono Screen", "SF Mono", ui-monospace, monospace;
+  --font-mono: var(--font-latin);
+
+  /* 6. Origami & Mortise Motion Physics (Critically Damped, Zero Bounce) */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 180ms;
   --duration-base: 380ms;
   --duration-calm: 720ms;
+
+  /* 7. Architectural Elevation Layers */
+  --z-light: 0;
+  --z-content: 1;
+  --z-folio: 10;
+  --z-chrome: 30;
+  --z-overlay: 60;
+  --z-grain: 90;
 
   --xray-stroke-opacity: 0;
 }
@@ -71,6 +86,9 @@
     --ink-muted: oklch(0.585 0.013 62);
     --accent-gold: oklch(0.565 0.128 46);
     --accent-gold-bright: oklch(0.640 0.135 50);
+    --status-success: oklch(0.520 0.078 148);
+    --status-warning: oklch(0.640 0.115 72);
+    --status-danger: oklch(0.510 0.132 28);
   }
 }
 
@@ -89,6 +107,9 @@
   --accent-gold: #d6854d;
   --accent-gold-bright: #e69b63;
   --accent-soft: rgba(214, 133, 77, 0.15);
+  --status-success: #79ad89;
+  --status-warning: #d4a853;
+  --status-danger: #d4725e;
   --glow-sun: radial-gradient(circle at 50% 42%, rgba(214, 133, 77, 0.14), rgba(33, 28, 23, 0) 68%);
   --shadow-sculpt: 0 14px 36px rgba(0, 0, 0, 0.36);
 }
@@ -105,6 +126,9 @@
     --ink-muted: oklch(0.555 0.012 65);
     --accent-gold: oklch(0.705 0.124 54);
     --accent-gold-bright: oklch(0.768 0.128 56);
+    --status-success: oklch(0.680 0.082 148);
+    --status-warning: oklch(0.740 0.112 74);
+    --status-danger: oklch(0.660 0.128 30);
   }
 }
 

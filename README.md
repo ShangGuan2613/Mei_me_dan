@@ -1,27 +1,27 @@
-# Mei_me_dan
+# Mei_me_dan · v1.0 宪章版
 
 > **以几何立骨，以天光导势，以纸墨生韵。**
 >
-> 一个将**黄金三角形宇宙观**、**汇文正楷老书铅印美学**、**Apple 流畅自然**与**Anthropic 端庄简约**融为一体的跨媒介 UI/UX 与视觉美学元体系。
+> 一个将**黄金三角形宇宙观**、**汇文正楷老书铅印美学**、**Apple 流畅自然**、**Anthropic 端庄简约**与**《塞尔达传说》空间引导哲学**融为一体的跨媒介美学与产品设计元体系。
 
 ---
 
-## 核心哲学（v0.4 · 骨 · 势 · 韵）
+## 最高宪章（Start Here）
 
-- **三重张力黄金三角**：`秩序·骨（Order）` × `锋芒·势（Signature）` × `呼吸·韵（Ease）`
-- **唯一永恒几何粒子**：**黄金三角形**（`36°–72°–72°` 与 圭表诺蒙 `108°–36°–36°`，$\varphi \approx 1.618$）——连一枚圆，都由 10 片黄金三角向心合抱而成（$10 \times 36^\circ = 360^\circ$）。
-- **东方器物与几何的深度合一**：将**黄金鱼尾**（古籍书口）、**十瓣朱砂圆印**（印章落款）、**日晷单光源**（Gnomon 投影）、**汇文正楷老书铅印**与**去方框化无界纸面**融为一套高度统一、极度省力、经得起凝视的视觉母语。
+- 📜 [**核心宪法总纲（`00-manifesto/constitution.md`）**](./00-manifesto/constitution.md) — 九章宪法、骨势韵黄金三角、十大红线禁忌与交付评审五问
+- 🌿 [**文化深度与器物原型（`00-manifesto/cultural-depth.md`）**](./00-manifesto/cultural-depth.md) — 骨·势·韵、三生万物递归、日晷圭表、黄金鱼尾与十瓣朱砂圆印
+- ✨ [**活体光影实验场（`04-specimens/index.html`）**](./04-specimens/index.html) — 浏览器直接打开体验完整 `v1.0` 宪法落地效果
 
 ---
 
-## 体系目录
+## 全要素体系导航
 
-| 层级 | 目录 / 文件 | 内容 |
+| 层级 | 目录 / 文件 | 覆盖范围 |
 | :--- | :--- | :--- |
-| **00 · 宪法与内核** | [`00-manifesto/manifesto.md`](./00-manifesto/manifesto.md) · [`golden-triangle.md`](./00-manifesto/golden-triangle.md) · [`cultural-depth.md`](./00-manifesto/cultural-depth.md) | 身份宣言、三重黄金三角、**骨·势·韵**文化统合与六件器物原型 |
-| **01 · 元物理层** | [`01-primitives/`](./01-primitives/) | $\varphi$ 比例与空间、OKLCH 宣纸与松烟色阶、汇文正楷老书字排与阻尼物理 |
-| **02 · 签名层** | [`02-signatures/signature-devices.md`](./02-signatures/signature-devices.md) | 十瓣黄金圆、黄金鱼尾、折纸递归织体、无框精工原子与去 Logo 盲测标准 |
-| **03 · 媒介编译层** | [`03-adapters/`](./03-adapters/) | Web/UI（`tokens.css` / `tokens.json`）、平面出版、广告传播 |
-| **04 · 活体光影录** | [`04-specimens/index.html`](./04-specimens/index.html) | 单光源无冲突、去方框化、汇文正楷可交互活体实验场 |
-| **05 · 演化日志** | [`05-decisions/`](./05-decisions/) | ADR-0001 至 ADR-0004 完整审美进化史 |
-| **AI 执行协议** | [`AGENTS.md`](./AGENTS.md) | 供 AI / Agent 直接挂载的审美协议 |
+| **00 · 宪法与哲学** | [`constitution.md`](./00-manifesto/constitution.md) · [`manifesto.md`](./00-manifesto/manifesto.md) · [`golden-triangle.md`](./00-manifesto/golden-triangle.md) · [`cultural-depth.md`](./00-manifesto/cultural-depth.md) | 最高宪法、骨势韵张力模型、跨媒介拨盘、文化统合与红线清单 |
+| **01 · 元物理全要素** | [`geometry-and-space.md`](./01-primitives/geometry-and-space.md) · [`color-and-light.md`](./01-primitives/color-and-light.md) · [`typography-and-motion.md`](./01-primitives/typography-and-motion.md) · [`iconography-and-imagery.md`](./01-primitives/iconography-and-imagery.md) | $\varphi$ 空间与书口安全区、OKLCH 单光源色彩、汇文正楷与阻尼物理、**图标/插画/摄影/数据可视化** |
+| **02 · 六件签名器物** | [`signature-devices.md`](./02-signatures/signature-devices.md) | 十瓣朱砂圆印、黄金双三角鱼尾、日晷单光源、黄金折纸递归、古籍版心题签、纸折榫卯手感 |
+| **03 · 产品与全媒介规范** | [`product-elements/`](./03-adapters/product-elements/README.md) · [`web-ui/`](./03-adapters/web-ui/README.md) · [`graphic/`](./03-adapters/graphic/README.md) · [`advertising/`](./03-adapters/advertising/README.md) | **产品全要素**（导航/按钮/开关/表单/表格/进度/浮层/高密度工具）、Web Tokens（`tokens.css` / `tokens.json`）、平面出版/PPT、广告传播 |
+| **04 · 活体光影录** | [`04-specimens/index.html`](./04-specimens/index.html) | 零依赖可交互宪法样板页 |
+| **05 · 演化日志** | [`05-decisions/`](./05-decisions/) | ADR-0001 至 ADR-0005（正式立宪 `v1.0.0`） |
+| **AI 执行协议** | [`AGENTS.md`](./AGENTS.md) | 供 AI / Agent 挂载继承的完整宪法执行协议 |
